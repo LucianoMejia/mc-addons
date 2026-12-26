@@ -473,6 +473,11 @@
           ]
         },
         "minecraft:is_saddled": {},
+        "minecraft:variable_max_auto_step": {
+          "base_value": 0.5625,
+          "controlled_value": 1.0625,
+          "jump_prevented_value": 0.5625
+        },
         "minecraft:behavior.player_ride_tamed": {
           "priority": 0
         },
@@ -806,6 +811,12 @@
                   "subject": "self",
                   "operator": ">",
                   "value": 0
+                },
+                {
+                  "test": "rider_count",
+                  "subject": "self",
+                  "operator": "equals",
+                  "value": 0
                 }
               ]
             },
@@ -839,6 +850,12 @@
                   "test": "actor_health",
                   "subject": "self",
                   "operator": ">",
+                  "value": 0
+                },
+                {
+                  "test": "rider_count",
+                  "subject": "self",
+                  "operator": "equals",
                   "value": 0
                 }
               ]
@@ -931,16 +948,23 @@
         }
       },
       "monturas:subir": {
-        "add": {
-          "component_groups": [
-            "monturas:con_jinete"
-          ]
-        },
-        "remove": {
-          "component_groups": [
-            "monturas:sin_jinete"
-          ]
-        }
+        "sequence": [
+          {
+            "trigger": "minecraft:unroll"
+          },
+          {
+            "add": {
+              "component_groups": [
+                "monturas:con_jinete"
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "monturas:sin_jinete"
+              ]
+            }
+          }
+        ]
       },
       "monturas:bajar": {
         "sequence": [
