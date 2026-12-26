@@ -355,6 +355,10 @@ function openCarried(player, entity) {
     item.setDynamicProperty(CONTENTS_ID, id);
     equipment.setEquipment(session.slot, item);
   }
+  // El nombre flotaría sobre el jugador, así que solo lo lleva abierta, como título de la ventana.
+  // La que se llama igual que la entidad no lo necesita.
+  const name = nameOfItem(item);
+  if (name !== NAMES[0]) entity.nameTag = name;
   session.id = id;
   session.openedAt = system.currentTick;
   session.summary = summaryOf(containerOf(entity));
@@ -457,8 +461,6 @@ function updateCarried(player) {
   const item = equipmentOf(player).getEquipment(slot);
   const id = item.getDynamicProperty(CONTENTS_ID);
   if (!isOpenInHand(id)) fill(current, id, player);
-  const name = nameOfItem(item);
-  if (current.entity.nameTag !== name) current.entity.nameTag = name;
 }
 
 system.runInterval(() => {
