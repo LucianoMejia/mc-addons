@@ -22,10 +22,10 @@
         "silla_montura": "geometry.monturas.silla_ocelot"
       },
       "animations": {
-        "sneak": "animation.ocelot.sneak",
+        "sneak": "animation.monturas.ocelot.sneak",
         "walk": "animation.ocelot.walk",
         "sprint": "animation.ocelot.sprint",
-        "sit": "animation.ocelot.sit",
+        "sit": "animation.monturas.ocelot.sit",
         "look_at_target": "animation.common.look_at_target",
         "baby_transform": "animation.ocelot.baby_transform",
         "baby_sit": "animation.cat.baby_sit"

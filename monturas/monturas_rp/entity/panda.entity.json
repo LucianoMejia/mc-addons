@@ -35,9 +35,9 @@
         "walk": "animation.quadruped.walk",
         "look_at_target": "animation.common.look_at_target",
         "baby_transform": "animation.panda.baby_transform",
-        "sitting": "animation.panda.sitting",
-        "rolling": "animation.panda.rolling",
-        "lying": "animation.panda.lying",
+        "sitting": "animation.monturas.panda.sitting",
+        "rolling": "animation.monturas.panda.rolling",
+        "lying": "animation.monturas.panda.lying",
         "baby_sitting": "animation.panda.baby_sitting",
         "baby_rolling": "animation.panda.baby_rolling",
         "baby_lying": "animation.panda.baby_lying"

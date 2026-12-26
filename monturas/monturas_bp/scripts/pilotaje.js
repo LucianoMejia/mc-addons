@@ -12,6 +12,8 @@ const RESPONSE = 0.2;
 
 const nameOf = (entity) => entity.typeId.replace("minecraft:", "");
 
+export const isFlyer = (entity) => nameOf(entity) in FLYING_SPEED;
+
 export const isAquatic = (entity) => nameOf(entity) in SWIMMING_SPEED;
 
 const speedOf = (mount) => FLYING_SPEED[nameOf(mount)] ?? (mount.isInWater ? SWIMMING_SPEED[nameOf(mount)] : undefined);

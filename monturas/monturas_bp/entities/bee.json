@@ -16,6 +16,10 @@
           "type": "bool",
           "default": false,
           "client_sync": true
+        },
+        "monturas:quieta": {
+          "type": "bool",
+          "default": false
         }
       }
     },
@@ -586,16 +590,35 @@
             }
           ]
         },
-        "minecraft:input_ground_controlled": {},
-        "minecraft:can_power_jump": {},
-        "minecraft:horse.jump_strength": {
-          "value": 0
+        "minecraft:free_camera_controlled": {
+          "strafe_speed_modifier": 1,
+          "backwards_movement_modifier": 0.5
+        },
+        "minecraft:vertical_movement_action": {
+          "vertical_velocity": 0.35
         }
       },
       "monturas:sin_silla": {
         "minecraft:scale": {
           "value": 1
         }
+      },
+      "monturas:quieta": {
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:flying_speed": {
+          "value": 0
+        },
+        "minecraft:physics": {
+          "has_gravity": false
+        },
+        "minecraft:can_fly": {},
+        "minecraft:knockback_resistance": {
+          "value": 1
+        },
+        "minecraft:body_rotation_blocked": {},
+        "minecraft:is_collidable": {}
       },
       "monturas:con_jinete": {
         "minecraft:movement": {
@@ -1281,11 +1304,13 @@
         "remove": {
           "component_groups": [
             "monturas:silla",
-            "monturas:con_jinete"
+            "monturas:con_jinete",
+            "monturas:quieta"
           ]
         },
         "set_property": {
-          "monturas:ensillada": false
+          "monturas:ensillada": false,
+          "monturas:quieta": false
         }
       },
       "monturas:subir": {
@@ -1296,8 +1321,12 @@
         },
         "remove": {
           "component_groups": [
-            "monturas:sin_jinete"
+            "monturas:sin_jinete",
+            "monturas:quieta"
           ]
+        },
+        "set_property": {
+          "monturas:quieta": false
         }
       },
       "monturas:bajar": {
@@ -1318,6 +1347,48 @@
               "component_groups": [
                 "monturas:con_jinete"
               ]
+            }
+          }
+        ]
+      },
+      "monturas:parar": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "monturas:sin_jinete"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "monturas:quieta"
+              ]
+            },
+            "set_property": {
+              "monturas:quieta": true
+            }
+          }
+        ]
+      },
+      "monturas:soltar": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "monturas:quieta"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "monturas:sin_jinete"
+              ]
+            },
+            "set_property": {
+              "monturas:quieta": false
             }
           }
         ]

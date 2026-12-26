@@ -19,7 +19,7 @@
       },
       "animations": {
         "walk": "animation.quadruped.walk",
-        "move": "animation.polarbear.move",
+        "move": "animation.monturas.polar_bear.move",
         "look_at_target": "animation.common.look_at_target",
         "baby_transform": "animation.polarbear.baby_transform"
       },

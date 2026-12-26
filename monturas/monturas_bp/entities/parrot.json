@@ -11,6 +11,10 @@
           "type": "bool",
           "default": false,
           "client_sync": true
+        },
+        "monturas:quieta": {
+          "type": "bool",
+          "default": false
         }
       }
     },
@@ -206,14 +210,6 @@
         }
       },
       "minecraft:parrot_tame": {
-        "minecraft:behavior.find_mount": {
-          "avoid_water": true,
-          "mount_distance": 2.0,
-          "priority": 4,
-          "start_delay": 100,
-          "target_needed": false,
-          "within_radius": 16
-        },
         "minecraft:behavior.follow_owner": {
           "priority": 3,
           "speed_multiplier": 1.0,
@@ -301,8 +297,8 @@
             {
               "position": [
                 0,
-                0.34,
-                0.06
+                0.41,
+                0.0
               ]
             }
           ],
@@ -328,16 +324,36 @@
             }
           ]
         },
-        "minecraft:input_ground_controlled": {},
-        "minecraft:can_power_jump": {},
-        "minecraft:horse.jump_strength": {
-          "value": 0
+        "minecraft:free_camera_controlled": {
+          "strafe_speed_modifier": 1,
+          "backwards_movement_modifier": 0.5
+        },
+        "minecraft:vertical_movement_action": {
+          "vertical_velocity": 0.35
         }
       },
       "monturas:sin_silla": {
         "minecraft:scale": {
           "value": 1
         }
+      },
+      "monturas:quieta": {
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:flying_speed": {
+          "value": 0
+        },
+        "minecraft:physics": {
+          "has_gravity": false
+        },
+        "minecraft:can_fly": {},
+        "minecraft:knockback_resistance": {
+          "value": 1
+        },
+        "minecraft:body_rotation_blocked": {},
+        "minecraft:is_collidable": {},
+        "minecraft:movement.hover": {}
       },
       "monturas:con_jinete": {
         "minecraft:movement": {
@@ -355,7 +371,18 @@
         "minecraft:movement": {
           "value": 0.4
         },
-        "minecraft:physics": {}
+        "minecraft:physics": {},
+        "minecraft:movement.fly": {}
+      },
+      "monturas:hombro": {
+        "minecraft:behavior.find_mount": {
+          "avoid_water": true,
+          "mount_distance": 2.0,
+          "priority": 4,
+          "start_delay": 100,
+          "target_needed": false,
+          "within_radius": 16
+        }
       }
     },
     "events": {
@@ -421,7 +448,8 @@
       "minecraft:on_tame": {
         "add": {
           "component_groups": [
-            "minecraft:parrot_tame"
+            "minecraft:parrot_tame",
+            "monturas:hombro"
           ]
         },
         "remove": {
@@ -469,7 +497,8 @@
         },
         "remove": {
           "component_groups": [
-            "monturas:sin_silla"
+            "monturas:sin_silla",
+            "monturas:hombro"
           ]
         },
         "set_property": {
@@ -480,17 +509,20 @@
         "add": {
           "component_groups": [
             "monturas:sin_silla",
-            "monturas:sin_jinete"
+            "monturas:sin_jinete",
+            "monturas:hombro"
           ]
         },
         "remove": {
           "component_groups": [
             "monturas:silla",
-            "monturas:con_jinete"
+            "monturas:con_jinete",
+            "monturas:quieta"
           ]
         },
         "set_property": {
-          "monturas:ensillada": false
+          "monturas:ensillada": false,
+          "monturas:quieta": false
         }
       },
       "monturas:subir": {
@@ -501,8 +533,12 @@
         },
         "remove": {
           "component_groups": [
-            "monturas:sin_jinete"
+            "monturas:sin_jinete",
+            "monturas:quieta"
           ]
+        },
+        "set_property": {
+          "monturas:quieta": false
         }
       },
       "monturas:bajar": {
@@ -523,6 +559,48 @@
               "component_groups": [
                 "monturas:con_jinete"
               ]
+            }
+          }
+        ]
+      },
+      "monturas:parar": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "monturas:sin_jinete"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "monturas:quieta"
+              ]
+            },
+            "set_property": {
+              "monturas:quieta": true
+            }
+          }
+        ]
+      },
+      "monturas:soltar": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "monturas:quieta"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "monturas:sin_jinete"
+              ]
+            },
+            "set_property": {
+              "monturas:quieta": false
             }
           }
         ]

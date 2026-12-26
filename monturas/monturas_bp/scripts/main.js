@@ -1,6 +1,7 @@
-import { EntityComponentTypes, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { ButtonState, EntityComponentTypes, EquipmentSlot, GameMode, InputButton, ItemStack, Player, system, world } from "@minecraft/server";
 import { isMount, mountOf } from "./habilidades.js";
-import { isAquatic, steer } from "./pilotaje.js";
+import { isAquatic, isPiloted, steer } from "./pilotaje.js";
+import "./voladores.js";
 
 const TREAT = "monturas:golosina";
 const SADDLE = "minecraft:saddle";
@@ -146,10 +147,37 @@ system.runInterval(() => {
   }
 }, 5);
 
+const JUMP_GRACE_TICKS = 10;
+const lastPiloted = new Map();
+const lastJumpHeld = new Map();
+
+// Saltar nunca baja de una montura que vuela o nada: si el juego bajó al jinete por eso, vuelve a subir.
+function remount(player) {
+  const mount = lastPiloted.get(player.id);
+  lastPiloted.delete(player.id);
+  if (!mount?.isValid || player.isSneaking || !mount.getProperty(SADDLED)) return;
+  if (system.currentTick - (lastJumpHeld.get(player.id) ?? -Infinity) > JUMP_GRACE_TICKS) return;
+  mount.getComponent(EntityComponentTypes.Rideable)?.addRider(player);
+}
+
+world.afterEvents.playerButtonInput.subscribe(({ player }) => lastJumpHeld.set(player.id, system.currentTick), {
+  buttons: [InputButton.Jump],
+  state: ButtonState.Pressed,
+});
+
 system.runInterval(() => {
   for (const player of world.getAllPlayers()) {
+    if (player.inputInfo.getButtonState(InputButton.Jump) === ButtonState.Pressed)
+      lastJumpHeld.set(player.id, system.currentTick);
     const mount = mountOf(player);
-    if (mount && isOurs(mount)) steer(player, mount);
+    if (!mount) {
+      remount(player);
+      continue;
+    }
+    if (!isOurs(mount)) continue;
+    steer(player, mount);
+    if (isPiloted(mount)) lastPiloted.set(player.id, mount);
+    else lastPiloted.delete(player.id);
   }
 });
 
@@ -173,4 +201,6 @@ world.afterEvents.entityLoad.subscribe(({ entity }) => {
 });
 
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => wasWet.delete(removedEntityId));
-world.afterEvents.playerLeave.subscribe(({ playerId }) => lastTouch.delete(playerId));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+  for (const byPlayer of [lastTouch, lastPiloted, lastJumpHeld]) byPlayer.delete(playerId);
+});

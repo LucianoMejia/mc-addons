@@ -59,7 +59,8 @@ Doma, ensilla y monta a 18 animales de cuatro patas y a 3 voladores. No dan efec
 4. **Montar:** clic derecho con la mano vacía. Solo su dueño lleva las riendas; en las de dos plazas puede subir otra persona después.
 5. **Embestida:** doble salto, como la del camello. Un sonido avisa cuando se puede repetir.
 6. **Volar y nadar:** el loro, el murciélago y la abeja van hacia donde miras; salta para subir. La tortuga y el ajolote hacen lo mismo en el agua.
-7. **Quitar la silla:** abre el inventario mientras la montas y sácala, o agáchate y haz clic derecho con la mano vacía.
+7. **De pie encima:** si alguien se para sobre un volador ensillado, se queda quieto en el aire, como el ghast feliz. El loro ensillado no se sube al hombro.
+8. **Quitar la silla:** abre el inventario mientras la montas y sácala, o agáchate y haz clic derecho con la mano vacía.
 
 <details>
 <summary>Todas las criaturas y sus embestidas</summary>

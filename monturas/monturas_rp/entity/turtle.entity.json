@@ -27,7 +27,7 @@
         "scale": "query.is_baby ? (1 / 0.16) : 1.0"
       },
       "animations": {
-        "general": "animation.turtle.general",
+        "general": "animation.monturas.turtle.general",
         "move": "animation.turtle.move",
         "ground_move": "animation.turtle.ground_move",
         "look_at_target": "animation.common.look_at_target",

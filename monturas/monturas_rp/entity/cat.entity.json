@@ -60,13 +60,13 @@
         "silla_montura": "geometry.monturas.silla_cat"
       },
       "animations": {
-        "sneak": "animation.cat.sneak",
+        "sneak": "animation.monturas.cat.sneak",
         "walk": "animation.cat.walk",
         "sprint": "animation.cat.sprint",
-        "sit": "animation.cat.sit",
+        "sit": "animation.monturas.cat.sit",
         "look_at_target": "animation.common.look_at_target",
         "baby_transform": "animation.cat.baby_transform",
-        "lie_down": "animation.cat.lie_down",
+        "lie_down": "animation.monturas.cat.lie_down",
         "baby_lie_down": "animation.cat.baby_lie_down",
         "baby_sit": "animation.cat.baby_sit",
         "baby_walk": "animation.cat.baby_walk",

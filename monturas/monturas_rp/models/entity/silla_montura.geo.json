@@ -185,9 +185,9 @@
         {
           "name": "silla_montura",
           "pivot": [
-            0,
-            0,
-            0
+            0.0,
+            19.0,
+            2.0
           ],
           "cubes": [
             {
@@ -332,11 +332,24 @@
       },
       "bones": [
         {
-          "name": "silla_montura",
+          "name": "body",
           "pivot": [
             0,
             1,
             4
+          ],
+          "rotation": [
+            -22.5,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "silla_montura",
+          "pivot": [
+            0,
+            0,
+            0
           ],
           "cubes": [
             {
@@ -384,11 +397,7 @@
               }
             }
           ],
-          "rotation": [
-            -22.5,
-            0,
-            0
-          ]
+          "parent": "body"
         }
       ]
     },
@@ -409,9 +418,9 @@
         {
           "name": "silla_montura",
           "pivot": [
-            0,
-            0,
-            0
+            -1,
+            10,
+            2
           ],
           "cubes": [
             {
@@ -480,8 +489,8 @@
           "name": "silla_montura",
           "pivot": [
             0,
-            0,
-            0
+            7,
+            1
           ],
           "cubes": [
             {
@@ -549,9 +558,9 @@
         {
           "name": "silla_montura",
           "pivot": [
-            0,
-            0,
-            0
+            0.0,
+            7.0,
+            1.0
           ],
           "cubes": [
             {
@@ -617,10 +626,27 @@
       },
       "bones": [
         {
-          "name": "silla_montura",
+          "name": "world",
           "pivot": [
             0,
             0,
+            0
+          ]
+        },
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "parent": "world"
+        },
+        {
+          "name": "silla_montura",
+          "pivot": [
+            0,
+            8,
             0
           ],
           "cubes": [
@@ -668,7 +694,8 @@
                 }
               }
             }
-          ]
+          ],
+          "parent": "root"
         }
       ]
     },
@@ -689,9 +716,9 @@
         {
           "name": "silla_montura",
           "pivot": [
-            0,
-            0,
-            0
+            0.0,
+            14.0,
+            0.0
           ],
           "cubes": [
             {
@@ -759,9 +786,9 @@
         {
           "name": "silla_montura",
           "pivot": [
-            0,
-            0,
-            0
+            -2.0,
+            15.0,
+            12.0
           ],
           "cubes": [
             {
@@ -829,9 +856,9 @@
         {
           "name": "silla_montura",
           "pivot": [
-            0,
-            0,
-            0
+            0.0,
+            19.0,
+            2.0
           ],
           "cubes": [
             {
@@ -899,9 +926,9 @@
         {
           "name": "silla_montura",
           "pivot": [
-            0,
-            0,
-            0
+            0.0,
+            19.0,
+            2.0
           ],
           "cubes": [
             {
@@ -1224,9 +1251,9 @@
         {
           "name": "silla_montura",
           "pivot": [
-            0,
-            0,
-            0
+            0.0,
+            13.0,
+            -10.0
           ],
           "cubes": [
             {
@@ -1380,36 +1407,23 @@
       },
       "bones": [
         {
-          "name": "body",
+          "name": "silla_montura",
           "pivot": [
             0.0,
             7.5,
             -3.0
-          ]
-        },
-        {
-          "name": "silla_montura",
-          "pivot": [
-            0,
-            0,
-            0
-          ],
-          "rotation": [
-            -90,
-            0,
-            0
           ],
           "cubes": [
             {
               "origin": [
-                -1.9,
-                -4.4,
-                -7.2
+                -2.25,
+                -2.7,
+                -7.3
               ],
               "size": [
-                3.8,
-                3.3,
-                4.5
+                4.5,
+                1.7,
+                4.4
               ],
               "uv": {
                 "up": {
@@ -1442,10 +1456,24 @@
                     9
                   ]
                 }
-              }
+              },
+              "rotation": [
+                -90,
+                0,
+                0
+              ],
+              "pivot": [
+                0,
+                0,
+                0
+              ]
             }
           ],
-          "parent": "body"
+          "rotation": [
+            28.3,
+            0,
+            0
+          ]
         }
       ]
     },
@@ -1475,25 +1503,20 @@
           "name": "silla_montura",
           "pivot": [
             0,
-            0,
-            0
-          ],
-          "rotation": [
-            -90,
-            0,
+            7,
             0
           ],
           "cubes": [
             {
               "origin": [
-                -1.9,
-                -0.8,
+                -1.95,
+                0.1,
                 -6.7
               ],
               "size": [
-                3.8,
-                2.2,
-                3.75
+                3.9,
+                1.4,
+                4.0
               ],
               "uv": {
                 "up": {
@@ -1526,7 +1549,17 @@
                     9
                   ]
                 }
-              }
+              },
+              "rotation": [
+                -90,
+                0,
+                0
+              ],
+              "pivot": [
+                0,
+                0,
+                0
+              ]
             }
           ],
           "parent": "body"

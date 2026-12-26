@@ -28,10 +28,10 @@
         ]
       },
       "animations": {
-        "moving": "animation.parrot.moving",
+        "moving": "animation.monturas.parrot.moving",
         "base": "animation.parrot.base",
-        "dance": "animation.parrot.dance",
-        "sitting": "animation.parrot.sitting",
+        "dance": "animation.monturas.parrot.dance",
+        "sitting": "animation.monturas.parrot.sitting",
         "flying": "animation.parrot.flying",
         "standing": "animation.parrot.standing",
         "look_at_target": "animation.common.look_at_target"
