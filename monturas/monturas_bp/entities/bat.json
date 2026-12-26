@@ -1,0 +1,235 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "minecraft:bat",
+      "is_experimental": false,
+      "is_summonable": true,
+      "is_spawnable": true,
+      "spawn_category": "ambient",
+      "properties": {
+        "monturas:ensillada": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:behavior.float": {
+        "priority": 1
+      },
+      "minecraft:behavior.float_wander": {
+        "float_duration": [
+          0.1,
+          0.35
+        ],
+        "float_wander_has_move_control": true,
+        "random_reselect": true,
+        "y_offset": -2.0,
+        "use_home_position_restriction": false,
+        "xz_dist": 10,
+        "y_dist": 7,
+        "priority": 5
+      },
+      "minecraft:breathable": {
+        "suffocate_time": 0,
+        "total_supply": 15
+      },
+      "minecraft:can_fly": {},
+      "minecraft:collision_box": {
+        "height": 0.9,
+        "width": 0.5
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:damage_sensor": {
+        "triggers": {
+          "cause": "fall",
+          "deals_damage": "no"
+        }
+      },
+      "minecraft:despawn": {
+        "despawn_from_distance": {}
+      },
+      "minecraft:game_event_movement_tracking": {
+        "emit_flap": true
+      },
+      "minecraft:health": {
+        "max": 6,
+        "value": 6
+      },
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [
+          {
+            "cause": "lava",
+            "damage_per_tick": 4,
+            "filters": {
+              "operator": "==",
+              "test": "in_lava",
+              "subject": "self",
+              "value": true
+            }
+          }
+        ]
+      },
+      "minecraft:is_hidden_when_invisible": {},
+      "minecraft:jump.static": {},
+      "minecraft:movement": {
+        "value": 0.1
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:nameable": {},
+      "minecraft:navigation.float": {
+        "can_path_over_water": true,
+        "using_door_annotation": true
+      },
+      "minecraft:physics": {},
+      "minecraft:type_family": {
+        "family": [
+          "bat",
+          "mob"
+        ]
+      }
+    },
+    "events": {
+      "monturas:domar": {
+        "add": {
+          "component_groups": [
+            "monturas:domada"
+          ]
+        }
+      },
+      "monturas:ensillar": {
+        "add": {
+          "component_groups": [
+            "monturas:silla"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "monturas:sin_silla"
+          ]
+        },
+        "set_property": {
+          "monturas:ensillada": true
+        }
+      },
+      "monturas:desensillar": {
+        "add": {
+          "component_groups": [
+            "monturas:sin_silla",
+            "monturas:sin_jinete"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "monturas:silla",
+            "monturas:con_jinete"
+          ]
+        },
+        "set_property": {
+          "monturas:ensillada": false
+        }
+      },
+      "monturas:subir": {
+        "add": {
+          "component_groups": [
+            "monturas:con_jinete"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "monturas:sin_jinete"
+          ]
+        }
+      },
+      "monturas:bajar": {
+        "sequence": [
+          {
+            "filters": {
+              "test": "rider_count",
+              "subject": "self",
+              "operator": "equals",
+              "value": 0
+            },
+            "add": {
+              "component_groups": [
+                "monturas:sin_jinete"
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "monturas:con_jinete"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "component_groups": {
+      "monturas:domada": {
+        "minecraft:persistent": {}
+      },
+      "monturas:silla": {
+        "minecraft:rideable": {
+          "seat_count": 1,
+          "crouching_skip_interact": true,
+          "family_types": [
+            "player"
+          ],
+          "interact_text": "action.interact.ride.horse",
+          "dismount_mode": "on_top_center",
+          "seats": [
+            {
+              "position": [
+                0,
+                0.31,
+                -0.06
+              ]
+            }
+          ],
+          "on_rider_enter_event": "monturas:subir",
+          "on_rider_exit_event": "monturas:bajar"
+        },
+        "minecraft:is_saddled": {},
+        "minecraft:is_tamed": {},
+        "minecraft:behavior.player_ride_tamed": {
+          "priority": 0
+        },
+        "minecraft:scale": {
+          "value": 3
+        },
+        "minecraft:free_camera_controlled": {
+          "strafe_speed_modifier": 0.7,
+          "backwards_movement_modifier": 0.5
+        },
+        "minecraft:vertical_movement_action": {
+          "vertical_velocity": 0.4
+        }
+      },
+      "monturas:sin_silla": {
+        "minecraft:scale": {
+          "value": 1
+        }
+      },
+      "monturas:con_jinete": {
+        "minecraft:movement": {
+          "value": 0.02
+        },
+        "minecraft:flying_speed": {
+          "value": 0.02
+        },
+        "minecraft:physics": {
+          "has_gravity": false
+        },
+        "minecraft:can_fly": {}
+      },
+      "monturas:sin_jinete": {
+        "minecraft:movement": {
+          "value": 0.1
+        },
+        "minecraft:physics": {}
+      }
+    }
+  }
+}

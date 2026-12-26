@@ -40,6 +40,8 @@ function wantsToCatch(player, target) {
 }
 
 // Al domesticarse, un mob cambia de componente; según la especie, el dueño está en uno u otro.
+// Etiqueta con la que el addon Monturas apunta el dueño.
+const OWNER_TAG = "monturas:dueno:";
 const OWNER_COMPONENTS = [
   EntityComponentTypes.IsTamed,
   EntityComponentTypes.TameMount,
@@ -47,7 +49,10 @@ const OWNER_COMPONENTS = [
 ];
 
 function reasonNotToCatch(player, mob) {
-  const owner = OWNER_COMPONENTS.map((id) => mob.getComponent(id)?.tamedToPlayerId).find(Boolean);
+  const ownerTag = mob.getTags().find((tag) => tag.startsWith(OWNER_TAG));
+  const owner =
+    ownerTag?.slice(OWNER_TAG.length) ??
+    OWNER_COMPONENTS.map((id) => mob.getComponent(id)?.tamedToPlayerId).find(Boolean);
   if (owner && owner !== player.id) return "Ese mob es de otro jugador";
   if (mob.getComponent(EntityComponentTypes.Leashable)?.isLeashed) return "Quítale la rienda primero";
   if (mob.getComponent(EntityComponentTypes.Riding)) return "Bájalo primero de donde va montado";

@@ -178,7 +178,10 @@ function putDown(player, block, face) {
     player.onScreenDisplay.setActionBar("§cAquí no se puede poner la mochila");
     return;
   }
-  if (id) world.structureManager.delete(id);
+  if (id) {
+    world.structureManager.delete(id);
+    knownContents.delete(id);
+  }
   backpack.nameTag = nameOfItem(item);
   backpack.setProperty(COLOR, color);
   backpack.setProperty(OPEN, false);
@@ -213,20 +216,31 @@ function dye(player, backpack) {
   }
 }
 
-// Mochila que cada jugador puede abrir sin soltarla. Mientras está cerrada el contenedor va vacío:
-// el contenido vive en la estructura, se carga al abrir y se vuelve a guardar con cada cambio.
+// Mochila que cada jugador puede abrir sin soltarla. El contenido vive en la estructura: se copia al
+// contenedor al empuñarla, para que la ventana salga ya llena, y se vuelve a guardar con cada cambio.
 const carried = new Map();
+
+// Último contenido leído o guardado de cada mochila. Cambia de objeto en cada cambio, y así se sabe
+// si lo que ya tiene un contenedor sigue al día.
+const knownContents = new Map();
+const NOTHING = [];
+
+// Puesta se ve en la espalda en cualquiera de los dos; la mano izquierda deja libre la pechera.
+const WORN_SLOTS = [EquipmentSlot.Chest, EquipmentSlot.Offhand];
 
 const isOpenInHand = (id) => id !== undefined && [...carried.values()].some((session) => session.id === id);
 
+const itemsIn = (container) => Array.from({ length: container.size }, (_, slot) => container.getItem(slot));
+
 function readContents(id, dimension, location) {
-  if (!world.structureManager.get(id)) return [];
+  const known = knownContents.get(id);
+  if (known) return known;
+  if (!world.structureManager.get(id)) return NOTHING;
   const backpack = restoreBackpack(id, dimension, cornerAbove(dimension, location));
   if (!backpack) return undefined;
-  const container = containerOf(backpack);
-  const items = [];
-  for (let slot = 0; slot < container.size; slot++) items.push(container.getItem(slot));
+  const items = itemsIn(containerOf(backpack));
   backpack.remove();
+  knownContents.set(id, items);
   return items;
 }
 
@@ -234,6 +248,7 @@ function writeContents(id, contents, dimension, location) {
   const { structureManager } = world;
   if (contents.emptySlotsCount === contents.size) {
     structureManager.delete(id);
+    knownContents.delete(id);
     return;
   }
   const backpack = dimension.spawnEntity(BACKPACK, cornerAbove(dimension, location));
@@ -241,7 +256,9 @@ function writeContents(id, contents, dimension, location) {
     const copy = containerOf(backpack);
     for (let slot = 0; slot < contents.size; slot++) copy.setItem(slot, contents.getItem(slot));
     structureManager.delete(id);
+    knownContents.delete(id);
     storeBackpack(backpack, id);
+    knownContents.set(id, itemsIn(contents));
   } finally {
     backpack.remove();
   }
@@ -286,16 +303,30 @@ function updateLore(player, id, lore) {
     return;
   }
   const equipment = equipmentOf(player);
-  const worn = equipment.getEquipment(EquipmentSlot.Offhand);
-  if (worn?.getDynamicProperty(CONTENTS_ID) !== id) return;
-  worn.setLore(lore);
-  equipment.setEquipment(EquipmentSlot.Offhand, worn);
+  for (const slot of WORN_SLOTS) {
+    const worn = equipment.getEquipment(slot);
+    if (worn?.getDynamicProperty(CONTENTS_ID) !== id) continue;
+    worn.setLore(lore);
+    equipment.setEquipment(slot, worn);
+    return;
+  }
 }
 
 function discard(playerId) {
   const session = carried.get(playerId);
   carried.delete(playerId);
   if (session?.entity.isValid) session.entity.remove();
+}
+
+function fill(session, id, player) {
+  const items = id ? readContents(id, player.dimension, player.location) : NOTHING;
+  if (!items) return false;
+  if (session.items === items) return true;
+  const contents = containerOf(session.entity);
+  contents.clearAll();
+  items.forEach((item, slot) => contents.setItem(slot, item));
+  session.items = items;
+  return true;
 }
 
 function openCarried(player, entity) {
@@ -315,8 +346,7 @@ function openCarried(player, entity) {
     discard(player.id);
     return;
   }
-  const items = readContents(id, player.dimension, player.location);
-  if (!items) {
+  if (!fill(session, id, player)) {
     discard(player.id);
     player.onScreenDisplay.setActionBar("§cAquí no se puede abrir la mochila");
     return;
@@ -325,11 +355,9 @@ function openCarried(player, entity) {
     item.setDynamicProperty(CONTENTS_ID, id);
     equipment.setEquipment(session.slot, item);
   }
-  const contents = containerOf(entity);
-  items.forEach((stored, slot) => contents.setItem(slot, stored));
   session.id = id;
   session.openedAt = system.currentTick;
-  session.summary = summaryOf(contents);
+  session.summary = summaryOf(containerOf(entity));
   player.playSound("bundle.insert");
 }
 
@@ -354,13 +382,14 @@ const aimsAtNothing = (player) =>
   !player.getBlockFromViewDirection({ maxDistance: REACH }) &&
   player.getEntitiesFromViewDirection({ maxDistance: REACH, excludeTypes: [CARRIER] }).length === 0;
 
-// La de la mano se abre de pie, porque agachado se pone; la de la espalda, agachado y con la mano vacía.
+// La de la mano se abre de pie, porque agachado se pone; la de la espalda, con la mano vacía y al aire.
 function slotToOpen(player) {
   const equipment = equipmentOf(player);
   const held = equipment.getEquipment(EquipmentSlot.Mainhand);
   if (colorOfItem(held) >= 0) return player.isSneaking ? undefined : EquipmentSlot.Mainhand;
-  if (held || !player.isSneaking || colorOfItem(equipment.getEquipment(EquipmentSlot.Offhand)) < 0) return undefined;
-  return aimsAtNothing(player) ? EquipmentSlot.Offhand : undefined;
+  if (held) return undefined;
+  const worn = WORN_SLOTS.find((slot) => colorOfItem(equipment.getEquipment(slot)) >= 0);
+  return worn && aimsAtNothing(player) ? worn : undefined;
 }
 
 // Va a la altura de los ojos y un poco por delante del movimiento, para que el clic siempre le dé.
@@ -368,6 +397,13 @@ function followSpot(player) {
   const eyes = player.getHeadLocation();
   const speed = player.getVelocity();
   return { x: eyes.x + speed.x * 3, y: eyes.y + speed.y * 3, z: eyes.z + speed.z * 3 };
+}
+
+// Quieto no se recoloca, para que el cliente siempre lo tenga en su sitio.
+function follow(entity, player) {
+  const spot = followSpot(player);
+  const { x, y, z } = entity.location;
+  if (Math.hypot(spot.x - x, spot.y - y, spot.z - z) > 0.2) entity.teleport(spot);
 }
 
 // Tras el clic la cámara aún puede moverse un instante mientras llega la ventana.
@@ -405,7 +441,7 @@ function updateCarried(player) {
     }
     returnItself(player, session);
     if (summaryOf(containerOf(session.entity)) !== session.summary) save(session);
-    session.entity.teleport(followSpot(player));
+    follow(session.entity, player);
     return;
   }
   const slot = slotToOpen(player);
@@ -413,12 +449,15 @@ function updateCarried(player) {
   if (!slot) return;
   let current = carried.get(player.id);
   if (current) {
-    current.entity.teleport(followSpot(player));
+    follow(current.entity, player);
   } else {
     current = { entity: player.dimension.spawnEntity(CARRIER, followSpot(player)), slot };
     carried.set(player.id, current);
   }
-  const name = nameOfItem(equipmentOf(player).getEquipment(slot));
+  const item = equipmentOf(player).getEquipment(slot);
+  const id = item.getDynamicProperty(CONTENTS_ID);
+  if (!isOpenInHand(id)) fill(current, id, player);
+  const name = nameOfItem(item);
   if (current.entity.nameTag !== name) current.entity.nameTag = name;
 }
 
@@ -437,14 +476,15 @@ function wear(player) {
   const equipment = equipmentOf(player);
   const item = equipment.getEquipment(EquipmentSlot.Mainhand);
   if (colorOfItem(item) < 0 || isCoolingDown(player)) return;
-  if (equipment.getEquipment(EquipmentSlot.Offhand)) {
-    player.onScreenDisplay.setActionBar("§cTienes ocupada la mano izquierda");
+  const slot = WORN_SLOTS.find((candidate) => !equipment.getEquipment(candidate));
+  if (!slot) {
+    player.onScreenDisplay.setActionBar("§cTienes ocupadas la pechera y la mano izquierda");
     return;
   }
-  equipment.setEquipment(EquipmentSlot.Offhand, item);
+  equipment.setEquipment(slot, item);
   equipment.setEquipment(EquipmentSlot.Mainhand, undefined);
   player.playSound("armor.equip_leather");
-  player.onScreenDisplay.setActionBar("Para abrirla: agáchate con la mano vacía, mira al aire y haz clic derecho");
+  player.onScreenDisplay.setActionBar("Para abrirla: con la mano vacía, mira al aire y haz clic derecho");
 }
 
 // Agachado: sobre un bloque la pone en el suelo y al aire se la cuelga en la espalda.

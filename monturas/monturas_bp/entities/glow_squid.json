@@ -1,0 +1,341 @@
+{
+  "format_version": "1.26.20",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "minecraft:glow_squid",
+      "is_summonable": true,
+      "is_spawnable": true,
+      "spawn_category": "underground_water_creature",
+      "properties": {
+        "monturas:ensillada": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:balloonable": {
+        "mass": 0.5
+      },
+      "minecraft:behavior.squid_dive": {
+        "priority": 2
+      },
+      "minecraft:behavior.squid_flee": {
+        "priority": 2
+      },
+      "minecraft:behavior.squid_idle": {
+        "priority": 2
+      },
+      "minecraft:behavior.squid_move_away_from_ground": {
+        "priority": 1
+      },
+      "minecraft:behavior.squid_out_of_water": {
+        "priority": 2
+      },
+      "minecraft:breathable": {
+        "breathes_air": false,
+        "breathes_water": true,
+        "suffocate_time": 0,
+        "total_supply": 15
+      },
+      "minecraft:can_climb": {},
+      "minecraft:collision_box": {
+        "height": 0.8,
+        "width": 0.8
+      },
+      "minecraft:despawn": {
+        "despawn_from_distance": {}
+      },
+      "minecraft:experience_reward": {
+        "on_death": "!query.is_baby && query.last_hit_by_player ? Math.Random(1,3) : 0"
+      },
+      "minecraft:health": {
+        "max": 10,
+        "value": 10
+      },
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [
+          {
+            "cause": "lava",
+            "damage_per_tick": 4,
+            "filters": {
+              "subject": "self",
+              "test": "in_lava"
+            }
+          }
+        ]
+      },
+      "minecraft:is_hidden_when_invisible": {},
+      "minecraft:jump.static": {},
+      "minecraft:leashable": {},
+      "minecraft:loot": {
+        "table": "loot_tables/entities/glow_squid.json"
+      },
+      "minecraft:movement": {
+        "value": 0.2
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:nameable": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": true,
+        "can_sink": false
+      },
+      "minecraft:offspring": {
+        "offspring_pairs": {
+          "minecraft:glow_squid": "minecraft:glow_squid"
+        }
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable_by_entity": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:spawn_egg_interaction": {},
+      "minecraft:type_family": {
+        "family": [
+          "aquatic",
+          "squid",
+          "mob"
+        ]
+      }
+    },
+    "component_groups": {
+      "minecraft:squid_adult": {
+        "minecraft:leashable_to": {},
+        "minecraft:collision_box": {
+          "height": 0.8,
+          "width": 0.8
+        }
+      },
+      "minecraft:squid_baby": {
+        "minecraft:is_baby": {},
+        "minecraft:ageable": {
+          "duration": 1200,
+          "pause_growth_items": [
+            "golden_dandelion"
+          ],
+          "reset_growth_items": [
+            "golden_dandelion"
+          ],
+          "grow_up": {
+            "event": "minecraft:ageable_grow_up",
+            "target": "self"
+          }
+        },
+        "minecraft:scale": {
+          "value": 0.5
+        },
+        "minecraft:collision_box": {
+          "height": 1,
+          "width": 1
+        }
+      },
+      "monturas:domada": {
+        "minecraft:persistent": {}
+      },
+      "monturas:silla": {
+        "minecraft:rideable": {
+          "seat_count": 1,
+          "crouching_skip_interact": true,
+          "family_types": [
+            "player"
+          ],
+          "interact_text": "action.interact.ride.horse",
+          "dismount_mode": "on_top_center",
+          "seats": [
+            {
+              "position": [
+                0,
+                0.35,
+                0.0
+              ]
+            }
+          ],
+          "on_rider_enter_event": "monturas:subir",
+          "on_rider_exit_event": "monturas:bajar"
+        },
+        "minecraft:is_saddled": {},
+        "minecraft:is_tamed": {},
+        "minecraft:behavior.player_ride_tamed": {
+          "priority": 0
+        },
+        "minecraft:scale": {
+          "value": 1.3
+        }
+      },
+      "monturas:sin_silla": {
+        "minecraft:scale": {
+          "value": 1
+        }
+      },
+      "monturas:en_agua": {
+        "minecraft:free_camera_controlled": {
+          "strafe_speed_modifier": 0.7,
+          "backwards_movement_modifier": 0.5
+        },
+        "minecraft:underwater_mount_breathing": {},
+        "minecraft:vertical_movement_action": {
+          "vertical_velocity": 0.35
+        }
+      },
+      "monturas:en_tierra": {
+        "minecraft:input_ground_controlled": {},
+        "minecraft:can_power_jump": {},
+        "minecraft:horse.jump_strength": {
+          "value": 0.3
+        }
+      },
+      "monturas:con_jinete": {
+        "minecraft:movement": {
+          "value": 0.015
+        },
+        "minecraft:underwater_movement": {
+          "value": 0.055
+        }
+      },
+      "monturas:sin_jinete": {
+        "minecraft:movement": {
+          "value": 0.2
+        },
+        "minecraft:underwater_movement": {
+          "value": 0.2
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_born": {
+        "add": {
+          "component_groups": [
+            "minecraft:squid_baby"
+          ]
+        }
+      },
+      "minecraft:entity_spawned": {
+        "randomize": [
+          {
+            "add": {
+              "component_groups": [
+                "minecraft:squid_adult"
+              ]
+            },
+            "weight": 95
+          },
+          {
+            "trigger": "minecraft:entity_born",
+            "weight": 5
+          }
+        ]
+      },
+      "minecraft:ageable_grow_up": {
+        "remove": {
+          "component_groups": [
+            "minecraft:squid_baby"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "minecraft:squid_adult"
+          ]
+        }
+      },
+      "monturas:domar": {
+        "add": {
+          "component_groups": [
+            "monturas:domada"
+          ]
+        }
+      },
+      "monturas:ensillar": {
+        "add": {
+          "component_groups": [
+            "monturas:silla"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "monturas:sin_silla"
+          ]
+        },
+        "set_property": {
+          "monturas:ensillada": true
+        }
+      },
+      "monturas:desensillar": {
+        "add": {
+          "component_groups": [
+            "monturas:sin_silla",
+            "monturas:sin_jinete"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "monturas:silla",
+            "monturas:con_jinete",
+            "monturas:en_agua",
+            "monturas:en_tierra"
+          ]
+        },
+        "set_property": {
+          "monturas:ensillada": false
+        }
+      },
+      "monturas:subir": {
+        "add": {
+          "component_groups": [
+            "monturas:con_jinete"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "monturas:sin_jinete"
+          ]
+        }
+      },
+      "monturas:bajar": {
+        "sequence": [
+          {
+            "filters": {
+              "test": "rider_count",
+              "subject": "self",
+              "operator": "equals",
+              "value": 0
+            },
+            "add": {
+              "component_groups": [
+                "monturas:sin_jinete"
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "monturas:con_jinete"
+              ]
+            }
+          }
+        ]
+      },
+      "monturas:mojar": {
+        "add": {
+          "component_groups": [
+            "monturas:en_agua"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "monturas:en_tierra"
+          ]
+        }
+      },
+      "monturas:secar": {
+        "add": {
+          "component_groups": [
+            "monturas:en_tierra"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "monturas:en_agua"
+          ]
+        }
+      }
+    }
+  }
+}

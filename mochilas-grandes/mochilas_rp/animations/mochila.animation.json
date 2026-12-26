@@ -258,60 +258,6 @@
         }
       }
     },
-    "animation.mochilas.en_espalda": {
-      "loop": true,
-      "bones": {
-        "mochila_mano": {
-          "scale": 0
-        },
-        "mochila_espalda": {
-          "scale": 0.85
-        }
-      }
-    },
-    "animation.mochilas.en_mano": {
-      "loop": true,
-      "bones": {
-        "mochila_espalda": {
-          "scale": 0
-        },
-        "mochila_mano": {
-          "scale": 0.6
-        }
-      }
-    },
-    "animation.mochilas.en_mano_primera_persona": {
-      "loop": true,
-      "bones": {
-        "mochila_espalda": {
-          "scale": 0
-        },
-        "mochila_mano": {
-          "position": [
-            0.97,
-            -3.66,
-            -2.11
-          ],
-          "rotation": [
-            124.34,
-            -48.18,
-            84.14
-          ],
-          "scale": 0.5
-        }
-      }
-    },
-    "animation.mochilas.oculta": {
-      "loop": true,
-      "bones": {
-        "mochila_espalda": {
-          "scale": 0
-        },
-        "mochila_mano": {
-          "scale": 0
-        }
-      }
-    },
     "animation.mochilas.asomar": {
       "loop": true,
       "bones": {
@@ -335,6 +281,38 @@
             0,
             90,
             "-8 - math.sin(q.life_time * 120 + 60) * 3"
+          ],
+          "scale": 0.5
+        }
+      }
+    },
+    "animation.mochilas.puesta": {
+      "loop": true,
+      "bones": {
+        "mochila_espalda": {
+          "scale": 0.85
+        },
+        "mochila_mano": {
+          "scale": 0.6
+        }
+      }
+    },
+    "animation.mochilas.primera_persona": {
+      "loop": true,
+      "bones": {
+        "mochila_espalda": {
+          "scale": 0.0
+        },
+        "mochila_mano": {
+          "position": [
+            0.97,
+            -3.66,
+            -2.11
+          ],
+          "rotation": [
+            124.34,
+            -48.18,
+            84.14
           ],
           "scale": 0.5
         }

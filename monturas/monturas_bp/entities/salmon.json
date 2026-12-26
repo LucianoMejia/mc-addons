@@ -1,0 +1,387 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "minecraft:salmon",
+      "is_experimental": false,
+      "is_summonable": true,
+      "is_spawnable": true,
+      "spawn_category": "water_ambient",
+      "properties": {
+        "monturas:ensillada": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:behavior.avoid_mob_type": {
+        "entity_types": [
+          {
+            "filters": {
+              "AND": [
+                {
+                  "OR": [
+                    {
+                      "test": "is_family",
+                      "subject": 1,
+                      "operator": 0,
+                      "value": "player"
+                    },
+                    {
+                      "test": "is_family",
+                      "subject": 1,
+                      "operator": 0,
+                      "value": "axolotl"
+                    }
+                  ]
+                }
+              ]
+            },
+            "max_dist": 3,
+            "walk_speed_multiplier": 1.5,
+            "sprint_speed_multiplier": 2
+          }
+        ],
+        "priority": 1
+      },
+      "minecraft:behavior.random_swim": {
+        "interval": 0,
+        "xz_dist": 16,
+        "priority": 3,
+        "speed_multiplier": 1,
+        "y_dist": 4
+      },
+      "minecraft:behavior.swim_idle": {
+        "priority": 5
+      },
+      "minecraft:behavior.swim_wander": {
+        "interval": 0.0166,
+        "speed_multiplier": 0.014,
+        "priority": 4
+      },
+      "minecraft:breathable": {
+        "breathes_air": false,
+        "breathes_water": true,
+        "suffocate_time": 0,
+        "total_supply": 15
+      },
+      "minecraft:collision_box": {
+        "height": 0.5,
+        "width": 0.5
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:despawn": {
+        "despawn_from_distance": {
+          "max_distance": 40,
+          "min_distance": 32
+        }
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player ? Math.Random(1,3) : 0"
+      },
+      "minecraft:flocking": {
+        "breach_influence": 7,
+        "block_distance": 1,
+        "high_flock_limit": 8,
+        "block_weight": 0.75,
+        "min_height": 4,
+        "cohesion_threshold": 1.5,
+        "in_water": true,
+        "cohesion_weight": 2.25,
+        "goal_weight": 2,
+        "influence_radius": 3,
+        "innner_cohesion_threshold": 1.5,
+        "loner_chance": 0.1,
+        "low_flock_limit": 4,
+        "match_variants": false,
+        "max_height": 4,
+        "separation_threshold": 0.15,
+        "separation_weight": 0.65,
+        "use_center_of_mass": false
+      },
+      "minecraft:health": {
+        "max": 3,
+        "value": 3
+      },
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [
+          {
+            "cause": "lava",
+            "damage_per_tick": 4,
+            "filters": {
+              "operator": "==",
+              "test": "in_lava",
+              "subject": "self",
+              "value": true
+            }
+          }
+        ]
+      },
+      "minecraft:is_hidden_when_invisible": {},
+      "minecraft:movement": {
+        "value": 0.12
+      },
+      "minecraft:movement.sway": {
+        "sway_amplitude": 0
+      },
+      "minecraft:nameable": {},
+      "minecraft:navigation.generic": {
+        "can_breach": false,
+        "can_walk": false,
+        "can_path_over_water": false,
+        "can_sink": false,
+        "can_swim": true,
+        "is_amphibious": false,
+        "using_door_annotation": true
+      },
+      "minecraft:physics": {
+        "has_gravity": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:type_family": {
+        "family": [
+          "aquatic",
+          "salmon",
+          "fish"
+        ]
+      },
+      "minecraft:underwater_movement": {
+        "value": 0.12
+      }
+    },
+    "component_groups": {
+      "scale_large": {
+        "minecraft:loot": {
+          "table": "loot_tables/entities/salmon_large.json"
+        },
+        "minecraft:scale": {
+          "value": 1.5
+        }
+      },
+      "scale_normal": {
+        "minecraft:loot": {
+          "table": "loot_tables/entities/salmon_normal.json"
+        },
+        "minecraft:scale": {
+          "value": 1
+        }
+      },
+      "scale_small": {
+        "minecraft:loot": {
+          "table": "loot_tables/entities/salmon_normal.json"
+        },
+        "minecraft:scale": {
+          "value": 0.5
+        }
+      },
+      "monturas:domada": {
+        "minecraft:persistent": {}
+      },
+      "monturas:silla": {
+        "minecraft:rideable": {
+          "seat_count": 1,
+          "crouching_skip_interact": true,
+          "family_types": [
+            "player"
+          ],
+          "interact_text": "action.interact.ride.horse",
+          "dismount_mode": "on_top_center",
+          "seats": [
+            {
+              "position": [
+                0,
+                0.46,
+                0.0
+              ]
+            }
+          ],
+          "on_rider_enter_event": "monturas:subir",
+          "on_rider_exit_event": "monturas:bajar"
+        },
+        "minecraft:is_saddled": {},
+        "minecraft:is_tamed": {},
+        "minecraft:behavior.player_ride_tamed": {
+          "priority": 0
+        },
+        "minecraft:scale": {
+          "value": 3
+        }
+      },
+      "monturas:sin_silla": {
+        "minecraft:scale": {
+          "value": 1
+        }
+      },
+      "monturas:en_agua": {
+        "minecraft:free_camera_controlled": {
+          "strafe_speed_modifier": 0.7,
+          "backwards_movement_modifier": 0.5
+        },
+        "minecraft:underwater_mount_breathing": {},
+        "minecraft:vertical_movement_action": {
+          "vertical_velocity": 0.35
+        }
+      },
+      "monturas:en_tierra": {
+        "minecraft:input_ground_controlled": {},
+        "minecraft:can_power_jump": {},
+        "minecraft:horse.jump_strength": {
+          "value": 0.3
+        }
+      },
+      "monturas:con_jinete": {
+        "minecraft:movement": {
+          "value": 0.015
+        },
+        "minecraft:underwater_movement": {
+          "value": 0.055
+        }
+      },
+      "monturas:sin_jinete": {
+        "minecraft:movement": {
+          "value": 0.12
+        },
+        "minecraft:underwater_movement": {
+          "value": 0.12
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "randomize": [
+          {
+            "add": {
+              "component_groups": [
+                "adult",
+                "scale_small"
+              ]
+            },
+            "weight": 30
+          },
+          {
+            "add": {
+              "component_groups": [
+                "adult",
+                "scale_normal"
+              ]
+            },
+            "weight": 50
+          },
+          {
+            "add": {
+              "component_groups": [
+                "adult",
+                "scale_large"
+              ]
+            },
+            "weight": 15
+          }
+        ]
+      },
+      "monturas:domar": {
+        "add": {
+          "component_groups": [
+            "monturas:domada"
+          ]
+        }
+      },
+      "monturas:ensillar": {
+        "add": {
+          "component_groups": [
+            "monturas:silla"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "monturas:sin_silla"
+          ]
+        },
+        "set_property": {
+          "monturas:ensillada": true
+        }
+      },
+      "monturas:desensillar": {
+        "add": {
+          "component_groups": [
+            "monturas:sin_silla",
+            "monturas:sin_jinete"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "monturas:silla",
+            "monturas:con_jinete",
+            "monturas:en_agua",
+            "monturas:en_tierra"
+          ]
+        },
+        "set_property": {
+          "monturas:ensillada": false
+        }
+      },
+      "monturas:subir": {
+        "add": {
+          "component_groups": [
+            "monturas:con_jinete"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "monturas:sin_jinete"
+          ]
+        }
+      },
+      "monturas:bajar": {
+        "sequence": [
+          {
+            "filters": {
+              "test": "rider_count",
+              "subject": "self",
+              "operator": "equals",
+              "value": 0
+            },
+            "add": {
+              "component_groups": [
+                "monturas:sin_jinete"
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "monturas:con_jinete"
+              ]
+            }
+          }
+        ]
+      },
+      "monturas:mojar": {
+        "add": {
+          "component_groups": [
+            "monturas:en_agua"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "monturas:en_tierra"
+          ]
+        }
+      },
+      "monturas:secar": {
+        "add": {
+          "component_groups": [
+            "monturas:en_tierra"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "monturas:en_agua"
+          ]
+        }
+      }
+    }
+  }
+}

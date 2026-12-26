@@ -1,0 +1,16 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.silla_montura": {
+      "geometry": "Geometry.silla_montura",
+      "materials": [
+        {
+          "*": "Material.silla_montura"
+        }
+      ],
+      "textures": [
+        "Texture.silla_montura"
+      ]
+    }
+  }
+}

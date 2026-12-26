@@ -13,7 +13,7 @@
         "default": "geometry.mochilas.bolsa"
       },
       "render_controllers": [
-        "controller.render.mochilas_puesta"
+        "controller.render.mochilas_bolsa"
       ]
     }
   }

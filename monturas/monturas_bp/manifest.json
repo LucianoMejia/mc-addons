@@ -1,0 +1,51 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Monturas",
+    "description": "Doma, ensilla y monta a las criaturas amigables.",
+    "uuid": "5b0f2c5e-7a41-4c1e-9f43-6f3b1b1f6d01",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "c1d6a4b3-92fe-4e0a-8c35-7b2e4a9d1f23",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "8e4a7f0b-3d22-4c57-a6a7-0f9c5d2e7b12",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Josscoder"
+    ]
+  }
+}

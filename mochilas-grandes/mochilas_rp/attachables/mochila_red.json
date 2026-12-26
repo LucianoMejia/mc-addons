@@ -13,24 +13,19 @@
         "default": "geometry.mochilas.puesta"
       },
       "animations": {
-        "espalda": "animation.mochilas.en_espalda",
-        "mano": "animation.mochilas.en_mano",
-        "mano_primera_persona": "animation.mochilas.en_mano_primera_persona",
-        "oculta": "animation.mochilas.oculta"
+        "tercera_persona": "animation.mochilas.puesta",
+        "primera_persona": "animation.mochilas.primera_persona"
       },
       "scripts": {
+        "pre_animation": [
+          "v.puesta = q.is_item_name_any('slot.armor.chest', 0, 'mochilas:mochila_red') || q.is_item_name_any('slot.weapon.offhand', 'mochilas:mochila_red');"
+        ],
         "animate": [
           {
-            "espalda": "c.item_slot == 'off_hand' && !c.is_first_person"
+            "tercera_persona": "!c.is_first_person"
           },
           {
-            "oculta": "c.item_slot == 'off_hand' && c.is_first_person"
-          },
-          {
-            "mano": "c.item_slot != 'off_hand' && !c.is_first_person"
-          },
-          {
-            "mano_primera_persona": "c.item_slot != 'off_hand' && c.is_first_person"
+            "primera_persona": "c.is_first_person"
           }
         ]
       },
