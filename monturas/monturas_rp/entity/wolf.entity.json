@@ -123,9 +123,7 @@
       ],
       "render_controllers": [
         "controller.render.wolf.v2",
-        {
-          "controller.render.silla_montura": "q.property('monturas:ensillada')"
-        }
+        "controller.render.silla_montura_oculta"
       ],
       "spawn_egg": {
         "texture": "spawn_egg_wolf"

@@ -47,9 +47,7 @@
       ],
       "render_controllers": [
         "controller.render.frog",
-        {
-          "controller.render.silla_montura": "q.property('monturas:ensillada')"
-        }
+        "controller.render.silla_montura_oculta"
       ]
     }
   }

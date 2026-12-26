@@ -209,6 +209,11 @@
               ]
             }
           ]
+        },
+        "minecraft:input_ground_controlled": {},
+        "minecraft:can_power_jump": {},
+        "minecraft:horse.jump_strength": {
+          "value": 0
         }
       },
       "monturas:sin_silla": {

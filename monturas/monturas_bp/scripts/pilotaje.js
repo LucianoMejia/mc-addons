@@ -7,7 +7,7 @@ const SWIMMING_SPEED = {
   axolotl: 0.32,
 };
 const LIFT = 0.35;
-// Parte de la velocidad deseada que gana en cada tick: da inercia y deja notar las habilidades.
+// Parte de la velocidad deseada que gana en cada tick: da inercia y deja notar la embestida.
 const RESPONSE = 0.2;
 
 const nameOf = (entity) => entity.typeId.replace("minecraft:", "");
@@ -15,6 +15,9 @@ const nameOf = (entity) => entity.typeId.replace("minecraft:", "");
 export const isAquatic = (entity) => nameOf(entity) in SWIMMING_SPEED;
 
 const speedOf = (mount) => FLYING_SPEED[nameOf(mount)] ?? (mount.isInWater ? SWIMMING_SPEED[nameOf(mount)] : undefined);
+
+/** Si ahora mismo vuela o nada con `steer`. */
+export const isPiloted = (mount) => speedOf(mount) !== undefined;
 
 /** Vuela o nada hacia donde mira quien lleva las riendas; saltar sube. En tierra no hace nada. */
 export function steer(player, mount) {

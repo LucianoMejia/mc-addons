@@ -1,5 +1,5 @@
 import { EntityComponentTypes, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
-import { abilityOf, mountOf } from "./habilidades.js";
+import { isMount, mountOf } from "./habilidades.js";
 import { isAquatic, steer } from "./pilotaje.js";
 
 const TREAT = "monturas:golosina";
@@ -62,7 +62,6 @@ function tame(player, entity) {
   const { dimension, location } = entity;
   if (Math.random() >= TAME_CHANCE) {
     dimension.spawnParticle("minecraft:basic_smoke_particle", { ...location, y: location.y + 1 });
-    say(player, "§7Le gustó, pero todavía no confía en ti");
     return;
   }
   entity.getComponent("minecraft:tameable")?.tame(player);
@@ -79,7 +78,6 @@ function tame(player, entity) {
     });
   }
   player.playSound("random.levelup");
-  say(player, "§a¡Domada! Ponle una silla para montarla");
 }
 
 function saddle(player, entity) {
@@ -93,7 +91,6 @@ function saddle(player, entity) {
   if (isAquatic(entity)) entity.triggerEvent(entity.isInWater ? "monturas:mojar" : "monturas:secar");
   system.runTimeout(() => storeSaddle(entity), 1);
   entity.dimension.playSound("mob.horse.leather", entity.location);
-  say(player, "§aClic derecho para montar. Agáchate y toca con la mano vacía para quitar la silla");
 }
 
 function unsaddle(player, entity) {
@@ -120,7 +117,8 @@ const lastTouch = new Map();
 
 world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
   const { player, target, itemStack } = event;
-  if (!abilityOf(target)) return;
+  // Los caballos y demás se montan como siempre, pero también se doman con la golosina.
+  if (!isMount(target) && !(itemStack?.typeId === TREAT && target.hasComponent("minecraft:tamemount"))) return;
   const act = (action) => {
     event.cancel = true;
     // Al mantener pulsado llegan varios avisos seguidos: solo cuenta el primero.
@@ -137,22 +135,14 @@ world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
   } else if (!itemStack) act(ride);
 });
 
-// Al montar recuerda qué hace cada criatura.
-const lastMount = new Map();
 const wasWet = new Map();
 
 system.runInterval(() => {
   for (const player of world.getAllPlayers()) {
     const mount = mountOf(player);
-    if (mount?.id === lastMount.get(player.id)) {
-      if (!mount || !isOurs(mount)) continue;
-      if (saddleSlot(mount) && !hasSaddleItem(mount)) removeSaddle(mount);
-      else if (isAquatic(mount)) updateWater(mount);
-      continue;
-    }
-    lastMount.set(player.id, mount?.id);
-    const skill = abilityOf(mount);
-    if (skill) say(player, `§aDoble salto: ${skill.name}`);
+    if (!mount || !isOurs(mount)) continue;
+    if (saddleSlot(mount) && !hasSaddleItem(mount)) removeSaddle(mount);
+    else if (isAquatic(mount)) updateWater(mount);
   }
 }, 5);
 
@@ -183,7 +173,4 @@ world.afterEvents.entityLoad.subscribe(({ entity }) => {
 });
 
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => wasWet.delete(removedEntityId));
-world.afterEvents.playerLeave.subscribe(({ playerId }) => {
-  lastMount.delete(playerId);
-  lastTouch.delete(playerId);
-});
+world.afterEvents.playerLeave.subscribe(({ playerId }) => lastTouch.delete(playerId));

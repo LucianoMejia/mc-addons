@@ -46,9 +46,7 @@
       ],
       "render_controllers": [
         "controller.render.parrot",
-        {
-          "controller.render.silla_montura": "q.property('monturas:ensillada')"
-        }
+        "controller.render.silla_montura_oculta"
       ],
       "spawn_egg": {
         "texture": "spawn_egg_parrot"

@@ -12,6 +12,23 @@
         "Texture.silla_montura"
       ],
       "rebuild_animation_matrices": true
+    },
+    "controller.render.silla_montura_oculta": {
+      "geometry": "Geometry.silla_montura",
+      "materials": [
+        {
+          "*": "Material.silla_montura"
+        }
+      ],
+      "textures": [
+        "Texture.silla_montura"
+      ],
+      "rebuild_animation_matrices": true,
+      "part_visibility": [
+        {
+          "silla_montura": "query.property('monturas:ensillada')"
+        }
+      ]
     }
   }
 }

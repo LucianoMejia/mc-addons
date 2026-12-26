@@ -1,7 +1,7 @@
 import { EntityComponentTypes, EntityDamageCause, ItemStack, system, world } from "@minecraft/server";
+import { isPiloted } from "./pilotaje.js";
 
 const SECOND = 20;
-const HARMFUL = ["poison", "wither", "slowness", "weakness", "blindness", "nausea", "hunger", "mining_fatigue", "darkness"];
 
 const ridersOf = (mount) => mount.getComponent(EntityComponentTypes.Rideable)?.getRiders() ?? [];
 
@@ -14,156 +14,113 @@ const heading = (rider) => {
 const enemiesNear = (mount, radius) =>
   mount.dimension.getEntities({ location: mount.location, maxDistance: radius, families: ["monster"] });
 
-// Efectos que se renuevan solos mientras se monta.
-const effect = (name, amplifier = 0) => (rider) =>
-  rider.addEffect(name, name === "night_vision" ? 15 * SECOND : 3 * SECOND, { amplifier, showParticles: false });
+const attack = (rider, target, damage) =>
+  target.applyDamage(damage, { cause: EntityDamageCause.entityAttack, damagingEntity: rider });
 
-const cleanse = (rider) => HARMFUL.forEach((name) => rider.removeEffect(name));
-
-const dash = (power, lift = 0.25) => (mount, rider) => {
-  const { x, z } = heading(rider);
-  mount.applyImpulse({ x: x * power, y: lift, z: z * power });
-};
-
-const swim = (power) => (mount, rider) => {
-  const { x, y, z } = rider.getViewDirection();
-  mount.applyImpulse({ x: x * power, y: y * power, z: z * power });
-};
-
-const boost = (name, seconds, amplifier = 0) => (mount) => {
-  for (const rider of ridersOf(mount)) rider.addEffect(name, seconds * SECOND, { amplifier });
-};
-
-const push = (radius, damage, lift = 0.5) => (mount, rider) => {
+const ram = (radius, damage) => (mount, rider) => {
   for (const enemy of enemiesNear(mount, radius)) {
     const dx = enemy.location.x - mount.location.x;
     const dz = enemy.location.z - mount.location.z;
     const length = Math.hypot(dx, dz) || 1;
-    enemy.applyDamage(damage, { cause: EntityDamageCause.entityAttack, damagingEntity: rider });
-    if (enemy.isValid) enemy.applyKnockback({ x: (dx / length) * 1.6, z: (dz / length) * 1.6 }, lift);
+    attack(rider, enemy, damage);
+    if (enemy.isValid) enemy.applyKnockback({ x: (dx / length) * 1.6, z: (dz / length) * 1.6 }, 0.5);
   }
 };
 
-const curse = (radius, name, seconds, amplifier = 0) => (mount) => {
-  for (const enemy of enemiesNear(mount, radius)) enemy.addEffect(name, seconds * SECOND, { amplifier });
-};
-
-const shoot = (projectile, speed) => (mount, rider) => {
-  const eyes = rider.getHeadLocation();
-  const view = rider.getViewDirection();
-  const start = { x: eyes.x + view.x * 2, y: eyes.y + view.y * 2, z: eyes.z + view.z * 2 };
-  const shot = mount.dimension.spawnEntity(projectile, start);
-  const component = shot.getComponent(EntityComponentTypes.Projectile);
-  if (!component) return;
-  component.owner = rider;
-  component.shoot({ x: view.x * speed, y: view.y * speed, z: view.z * speed });
+const sting = (mount, rider) => {
+  for (const enemy of enemiesNear(mount, 4)) {
+    attack(rider, enemy, 2);
+    if (enemy.isValid) enemy.addEffect("poison", 10 * SECOND);
+  }
 };
 
 const spit = (mount, rider) => {
-  const [hit] = rider.getEntitiesFromViewDirection({ maxDistance: 20, excludeFamilies: ["player"] }).filter(
-    ({ entity }) => entity.id !== mount.id
-  );
+  const hit = rider
+    .getEntitiesFromViewDirection({ maxDistance: 20, excludeFamilies: ["player"] })
+    .find(({ entity }) => entity.id !== mount.id)?.entity;
   if (!hit) return;
-  mount.dimension.spawnParticle("minecraft:llama_spit_smoke", hit.entity.getHeadLocation());
-  hit.entity.applyDamage(5, { cause: EntityDamageCause.entityAttack, damagingEntity: rider });
-  if (hit.entity.isValid) hit.entity.addEffect("slowness", 4 * SECOND);
+  mount.dimension.spawnParticle("minecraft:llama_spit_smoke", hit.getHeadLocation());
+  attack(rider, hit, 1);
 };
 
-const volley = (projectile, speed, shots) => (mount, rider) => {
-  for (let i = 0; i < shots; i++) {
-    system.runTimeout(() => {
-      if (mount.isValid && rider.isValid) shoot(projectile, speed)(mount, rider);
-    }, i * 3);
-  }
-};
-
-const FINDS = ["torchflower_seeds", "pitcher_pod", "wheat_seeds", "beetroot_seeds", "pumpkin_seeds", "melon_seeds"];
+const FINDS = ["torchflower_seeds", "pitcher_pod"];
 const dig = (mount) => {
   const found = FINDS[Math.floor(Math.random() * FINDS.length)];
   mount.dimension.spawnItem(new ItemStack(`minecraft:${found}`), mount.location);
 };
 
-const all =
-  (...actions) =>
-  (mount, rider) =>
-    actions.forEach((action) => action(mount, rider));
-
 /**
- * passive: se aplica a quienes van montados; noFall: no reciben daño por caída.
- * name, action, cooldown (segundos): la habilidad especial del doble salto.
+ * Qué hace cada criatura con el doble salto.
+ * power y lift: empuje hacia delante y hacia arriba; noFall: ni ella ni sus jinetes se dañan al caer.
+ * action: lo que ya sabe hacer en el juego, como mucho una vez cada `cooldown` segundos.
  */
-const ability = (name, cooldown, sound, action, passive = [], noFall = false) => ({
-  name,
-  cooldown,
-  sound,
-  action,
-  passive,
-  noFall,
-});
-
-export const ABILITIES = {
-  cow: ability("Leche fresca", 20, "mob.cow.milk", boost("instant_health", 0.05, 1), [cleanse]),
-  mooshroom: ability("Sopa de setas", 30, "mob.mooshroom.suspicious_milk", boost("regeneration", 8, 1), [effect("saturation")]),
-  sheep: ability("Brinco de lana", 3, "mob.sheep.say", dash(1, 0.8), [], true),
-  goat: ability("Embestida", 5, "mob.goat.ram_impact", all(dash(2.2, 0.35), push(5, 6)), [], true),
-  rabbit: ability("Gran salto", 3, "mob.rabbit.hop", dash(1.6, 0.9), [effect("speed")], true),
-  wolf: ability("Aullido", 25, "mob.wolf.growl", all(boost("strength", 12, 1), curse(10, "weakness", 10)), [effect("strength")]),
-  cat: ability("Sigilo", 20, "mob.cat.meow", boost("invisibility", 8), [effect("night_vision")], true),
-  ocelot: ability("Zarpazo veloz", 4, "mob.cat.hiss", all(dash(2, 0.2), push(4, 5)), [effect("speed")], true),
-  fox: ability("Acecho", 6, "mob.fox.aggro", all(dash(1.8, 0.5), boost("invisibility", 4)), [effect("night_vision")]),
-  panda: ability("Voltereta", 6, "mob.panda.idle.aggressive", all(dash(1.6, 0.3), push(4, 5)), [effect("resistance")]),
-  polar_bear: ability("Rugido", 12, "mob.polarbear.warning", all(push(7, 6), curse(9, "slowness", 6, 2)), [effect("strength")]),
-  llama: ability("Escupitajo", 2, "mob.llama.spit", spit, [effect("haste")]),
-  trader_llama: ability("Escupitajo", 2, "mob.llama.spit", spit, [effect("village_hero")]),
-  sniffer: ability("Buen olfato", 60, "mob.sniffer.digging", dig, [effect("haste", 1)]),
-  armadillo: ability("Caparazón", 20, "mob.armadillo.roll", boost("resistance", 6, 3), [effect("resistance")]),
-  frog: ability("Salto de rana", 3, "mob.frog.jump_to_block", dash(1.4, 1.1), [effect("jump_boost", 1)], true),
-  turtle: ability("Coraza", 20, "mob.turtle.ambient", boost("resistance", 8, 2), [effect("water_breathing")]),
-  axolotl: ability("Regeneración", 30, "mob.axolotl.idle_water", boost("regeneration", 8, 2), [effect("water_breathing")]),
-  parrot: ability("Ráfaga de vuelo", 3, "mob.parrot.fly", swim(1.5), [], true),
-  bat: ability("Chillido", 10, "mob.bat.idle", all(push(6, 3), curse(8, "weakness", 6)), [effect("night_vision")], true),
-  bee: ability("Aguijón", 8, "mob.bee.sting", curse(8, "poison", 8, 1), [], true),
-  // Estas ya se montan en el juego: solo ganan habilidad.
-  horse: ability("Galope", 5, "mob.horse.gallop", dash(1.8, 0.2), []),
-  donkey: ability("Terco", 20, "mob.horse.donkey.idle", boost("resistance", 8, 1), [effect("haste")]),
-  mule: ability("Coz", 6, "mob.horse.donkey.angry", push(5, 7), [effect("resistance")]),
-  skeleton_horse: ability("Galope fantasma", 6, "mob.horse.skeleton.idle", dash(2.2, 0.2), [
-    effect("water_breathing"),
-    effect("night_vision"),
-  ]),
-  zombie_horse: ability("Hedor", 12, "mob.horse.zombie.idle", curse(8, "weakness", 8, 1), [effect("strength")]),
-  camel: ability("Sombra del desierto", 20, "mob.camel.stand", boost("absorption", 15, 1), [effect("fire_resistance")]),
-  strider: ability("Piel de lava", 20, "mob.strider.idle", boost("absorption", 15, 1), [effect("fire_resistance")]),
-  pig: ability("Carrerilla", 4, "mob.pig.say", dash(1.6, 0.2), [effect("speed")]),
-  nautilus: ability("Concha", 20, "mob.turtle.ambient", boost("resistance", 8, 1), [effect("night_vision")]),
-  happy_ghast: ability("Canción feliz", 30, "mob.happy_ghast.ambient", boost("regeneration", 10, 1), [], true),
+const MOUNTS = {
+  cow: { power: 1.4, lift: 0.3, sound: "mob.cow.say" },
+  mooshroom: { power: 1.4, lift: 0.3, sound: "mob.cow.say" },
+  sheep: { power: 1, lift: 0.8, sound: "mob.sheep.say", noFall: true },
+  goat: { power: 2.2, lift: 0.35, sound: "mob.goat.ram_impact", noFall: true, action: ram(5, 6) },
+  rabbit: { power: 1.6, lift: 0.9, sound: "mob.rabbit.hop", noFall: true },
+  wolf: { power: 1.9, lift: 0.3, sound: "mob.wolf.growl", action: ram(3, 4) },
+  cat: { power: 1.8, lift: 0.5, sound: "mob.cat.meow", noFall: true },
+  ocelot: { power: 2, lift: 0.2, sound: "mob.cat.hiss", noFall: true },
+  fox: { power: 1.8, lift: 0.5, sound: "mob.fox.aggro" },
+  panda: { power: 1.6, lift: 0.3, sound: "mob.panda.idle.aggressive", action: ram(4, 5) },
+  polar_bear: { power: 1.5, lift: 0.3, sound: "mob.polarbear.warning", action: ram(4, 6) },
+  llama: { power: 1.4, lift: 0.3, sound: "mob.llama.spit", action: spit },
+  trader_llama: { power: 1.4, lift: 0.3, sound: "mob.llama.spit", action: spit },
+  sniffer: { power: 1.2, lift: 0.3, sound: "mob.sniffer.digging", action: dig, cooldown: 60 },
+  armadillo: { power: 1.4, lift: 0.3, sound: "mob.armadillo.roll" },
+  frog: { power: 1.4, lift: 1.1, sound: "mob.frog.jump_to_block", noFall: true },
+  turtle: { power: 1.5, lift: 0.3, sound: "mob.turtle.ambient" },
+  axolotl: { power: 1.5, lift: 0.3, sound: "mob.axolotl.idle_water" },
+  parrot: { power: 1.8, sound: "mob.parrot.fly", noFall: true },
+  bat: { power: 1.8, sound: "mob.bat.idle", noFall: true },
+  bee: { power: 1.6, sound: "mob.bee.sting", noFall: true, action: sting },
 };
 
-export const abilityOf = (entity) => ABILITIES[entity?.typeId.replace("minecraft:", "")];
+const traitsOf = (entity) => MOUNTS[entity?.typeId.replace("minecraft:", "")];
 
+export const isMount = (entity) => traitsOf(entity) !== undefined;
+
+// Como en el camello, un sonido avisa de que ya se puede repetir.
+const LEAP_COOLDOWN = 2.75 * SECOND;
+const LEAP_READY_SOUND = "mob.camel.dash_ready";
 const DOUBLE_TAP_TICKS = 8;
 const lastJump = new Map();
-const readyAt = new Map();
+const leapReadyAt = new Map();
+const actionReadyAt = new Map();
 
 export function mountOf(player) {
   const riding = player.getComponent(EntityComponentTypes.Riding);
   return riding?.isValid ? riding.entityRidingOn : undefined;
 }
 
-export function useAbility(player) {
-  const mount = mountOf(player);
-  const skill = abilityOf(mount);
-  // Solo la usa quien lleva las riendas.
-  if (!skill || ridersOf(mount)[0]?.id !== player.id) return;
-  const wait = (readyAt.get(mount.id) ?? 0) - system.currentTick;
-  if (wait > 0) {
-    player.onScreenDisplay.setActionBar(`§7${skill.name}: espera ${Math.ceil(wait / SECOND)} s`);
-    return;
+function leap(mount, rider, { power, lift }) {
+  // Volando o nadando sale hacia donde se mira; en tierra, siempre hacia delante.
+  if (isPiloted(mount)) {
+    const { x, y, z } = rider.getViewDirection();
+    mount.applyImpulse({ x: x * power, y: y * power, z: z * power });
+  } else {
+    const { x, z } = heading(rider);
+    mount.applyImpulse({ x: x * power, y: lift, z: z * power });
   }
-  readyAt.set(mount.id, system.currentTick + skill.cooldown * SECOND);
-  skill.action(mount, player);
-  mount.dimension.playSound(skill.sound, mount.location);
-  player.onScreenDisplay.setActionBar(`§a${skill.name}`);
+}
+
+export function doubleJump(player) {
+  const mount = mountOf(player);
+  const traits = traitsOf(mount);
+  const now = system.currentTick;
+  // Solo cuenta quien lleva las riendas.
+  if (!traits || ridersOf(mount)[0]?.id !== player.id || now < (leapReadyAt.get(mount.id) ?? 0)) return;
+  leapReadyAt.set(mount.id, now + LEAP_COOLDOWN);
+  leap(mount, player, traits);
+  mount.dimension.playSound(traits.sound, mount.location);
+  system.runTimeout(() => {
+    if (player.isValid && mountOf(player)?.id === mount.id) player.playSound(LEAP_READY_SOUND);
+  }, LEAP_COOLDOWN);
+  if (!traits.action || now < (actionReadyAt.get(mount.id) ?? 0)) return;
+  actionReadyAt.set(mount.id, now + (traits.cooldown ?? 0) * SECOND);
+  traits.action(mount, player);
 }
 
 world.afterEvents.playerButtonInput.subscribe(
@@ -174,31 +131,25 @@ world.afterEvents.playerButtonInput.subscribe(
       return;
     }
     lastJump.delete(player.id);
-    useAbility(player);
+    doubleJump(player);
   },
   { buttons: ["Jump"], state: "Pressed" }
 );
 
-system.runInterval(() => {
-  for (const player of world.getAllPlayers()) {
-    const skill = abilityOf(mountOf(player));
-    skill?.passive.forEach((apply) => apply(player));
-  }
-}, SECOND);
-
-const isNoFallMount = (entity) => abilityOf(entity)?.noFall;
-
 world.beforeEvents.entityHurt.subscribe((event) => {
   const { hurtEntity, damageSource } = event;
   if (damageSource.cause === EntityDamageCause.fall) {
-    if (hurtEntity.typeId === "minecraft:player" ? isNoFallMount(mountOf(hurtEntity)) : ridersOf(hurtEntity).length > 0 && isNoFallMount(hurtEntity))
-      event.cancel = true;
+    const mount = hurtEntity.typeId === "minecraft:player" ? mountOf(hurtEntity) : hurtEntity;
+    if (traitsOf(mount)?.noFall && ridersOf(mount).length > 0) event.cancel = true;
     return;
   }
-  // Los golpes y las habilidades de quien monta no hieren a su propia montura.
+  // Los golpes de quien monta no hieren a su propia montura.
   const attacker = damageSource.damagingEntity;
   if (attacker?.typeId === "minecraft:player" && mountOf(attacker)?.id === hurtEntity.id) event.cancel = true;
 });
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => lastJump.delete(playerId));
-world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => readyAt.delete(removedEntityId));
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => {
+  leapReadyAt.delete(removedEntityId);
+  actionReadyAt.delete(removedEntityId);
+});

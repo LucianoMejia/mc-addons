@@ -210,7 +210,12 @@
         }
       },
       "monturas:en_agua": {
-        "minecraft:underwater_mount_breathing": {}
+        "minecraft:underwater_mount_breathing": {},
+        "minecraft:input_ground_controlled": {},
+        "minecraft:can_power_jump": {},
+        "minecraft:horse.jump_strength": {
+          "value": 0
+        }
       },
       "monturas:en_tierra": {
         "minecraft:is_saddled": {},
