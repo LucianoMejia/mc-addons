@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "mochilas:mochila_light_gray",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "Mochila gris claro"
+      },
+      "minecraft:icon": "mochilas_mochila_light_gray",
+      "minecraft:max_stack_size": 1,
+      "mochilas:colocar": {}
+    }
+  }
+}

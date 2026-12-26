@@ -1,0 +1,23 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "donde_mori:tumba",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tumba"
+      },
+      "geometry": {
+        "default": "geometry.donde_mori.tumba"
+      },
+      "scripts": {
+        "scale": "1.2"
+      },
+      "render_controllers": [
+        "controller.render.donde_mori_tumba"
+      ]
+    }
+  }
+}

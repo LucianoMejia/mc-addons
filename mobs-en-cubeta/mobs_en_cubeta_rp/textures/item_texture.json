@@ -1,0 +1,240 @@
+{
+  "resource_pack_name": "mobs_en_cubeta",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "mob_en_cubeta_allay": {
+      "textures": "textures/items/allay"
+    },
+    "mob_en_cubeta_armadillo": {
+      "textures": "textures/items/armadillo"
+    },
+    "mob_en_cubeta_bat": {
+      "textures": "textures/items/bat"
+    },
+    "mob_en_cubeta_bee": {
+      "textures": "textures/items/bee"
+    },
+    "mob_en_cubeta_blaze": {
+      "textures": "textures/items/blaze"
+    },
+    "mob_en_cubeta_bogged": {
+      "textures": "textures/items/bogged"
+    },
+    "mob_en_cubeta_breeze": {
+      "textures": "textures/items/breeze"
+    },
+    "mob_en_cubeta_camel": {
+      "textures": "textures/items/camel"
+    },
+    "mob_en_cubeta_camel_husk": {
+      "textures": "textures/items/camel_husk"
+    },
+    "mob_en_cubeta_cat": {
+      "textures": "textures/items/cat"
+    },
+    "mob_en_cubeta_cave_spider": {
+      "textures": "textures/items/cave_spider"
+    },
+    "mob_en_cubeta_chicken": {
+      "textures": "textures/items/chicken"
+    },
+    "mob_en_cubeta_copper_golem": {
+      "textures": "textures/items/copper_golem"
+    },
+    "mob_en_cubeta_cow": {
+      "textures": "textures/items/cow"
+    },
+    "mob_en_cubeta_creeper": {
+      "textures": "textures/items/creeper"
+    },
+    "mob_en_cubeta_dolphin": {
+      "textures": "textures/items/dolphin"
+    },
+    "mob_en_cubeta_donkey": {
+      "textures": "textures/items/donkey"
+    },
+    "mob_en_cubeta_drowned": {
+      "textures": "textures/items/drowned"
+    },
+    "mob_en_cubeta_enderman": {
+      "textures": "textures/items/enderman"
+    },
+    "mob_en_cubeta_endermite": {
+      "textures": "textures/items/endermite"
+    },
+    "mob_en_cubeta_evocation_illager": {
+      "textures": "textures/items/evocation_illager"
+    },
+    "mob_en_cubeta_fox": {
+      "textures": "textures/items/fox"
+    },
+    "mob_en_cubeta_frog": {
+      "textures": "textures/items/frog"
+    },
+    "mob_en_cubeta_frostbite": {
+      "textures": "textures/items/frostbite"
+    },
+    "mob_en_cubeta_ghast": {
+      "textures": "textures/items/ghast"
+    },
+    "mob_en_cubeta_glow_squid": {
+      "textures": "textures/items/glow_squid"
+    },
+    "mob_en_cubeta_goat": {
+      "textures": "textures/items/goat"
+    },
+    "mob_en_cubeta_guardian": {
+      "textures": "textures/items/guardian"
+    },
+    "mob_en_cubeta_happy_ghast": {
+      "textures": "textures/items/happy_ghast"
+    },
+    "mob_en_cubeta_hoglin": {
+      "textures": "textures/items/hoglin"
+    },
+    "mob_en_cubeta_horse": {
+      "textures": "textures/items/horse"
+    },
+    "mob_en_cubeta_husk": {
+      "textures": "textures/items/husk"
+    },
+    "mob_en_cubeta_iron_golem": {
+      "textures": "textures/items/iron_golem"
+    },
+    "mob_en_cubeta_llama": {
+      "textures": "textures/items/llama"
+    },
+    "mob_en_cubeta_magma_cube": {
+      "textures": "textures/items/magma_cube"
+    },
+    "mob_en_cubeta_mooshroom": {
+      "textures": "textures/items/mooshroom"
+    },
+    "mob_en_cubeta_mule": {
+      "textures": "textures/items/mule"
+    },
+    "mob_en_cubeta_nautilus": {
+      "textures": "textures/items/nautilus"
+    },
+    "mob_en_cubeta_ocelot": {
+      "textures": "textures/items/ocelot"
+    },
+    "mob_en_cubeta_panda": {
+      "textures": "textures/items/panda"
+    },
+    "mob_en_cubeta_parched": {
+      "textures": "textures/items/parched"
+    },
+    "mob_en_cubeta_parrot": {
+      "textures": "textures/items/parrot"
+    },
+    "mob_en_cubeta_phantom": {
+      "textures": "textures/items/phantom"
+    },
+    "mob_en_cubeta_pig": {
+      "textures": "textures/items/pig"
+    },
+    "mob_en_cubeta_piglin": {
+      "textures": "textures/items/piglin"
+    },
+    "mob_en_cubeta_piglin_brute": {
+      "textures": "textures/items/piglin_brute"
+    },
+    "mob_en_cubeta_pillager": {
+      "textures": "textures/items/pillager"
+    },
+    "mob_en_cubeta_polar_bear": {
+      "textures": "textures/items/polar_bear"
+    },
+    "mob_en_cubeta_rabbit": {
+      "textures": "textures/items/rabbit"
+    },
+    "mob_en_cubeta_ravager": {
+      "textures": "textures/items/ravager"
+    },
+    "mob_en_cubeta_sheep": {
+      "textures": "textures/items/sheep"
+    },
+    "mob_en_cubeta_shulker": {
+      "textures": "textures/items/shulker"
+    },
+    "mob_en_cubeta_silverfish": {
+      "textures": "textures/items/silverfish"
+    },
+    "mob_en_cubeta_skeleton": {
+      "textures": "textures/items/skeleton"
+    },
+    "mob_en_cubeta_skeleton_horse": {
+      "textures": "textures/items/skeleton_horse"
+    },
+    "mob_en_cubeta_slime": {
+      "textures": "textures/items/slime"
+    },
+    "mob_en_cubeta_sniffer": {
+      "textures": "textures/items/sniffer"
+    },
+    "mob_en_cubeta_snow_golem": {
+      "textures": "textures/items/snow_golem"
+    },
+    "mob_en_cubeta_spider": {
+      "textures": "textures/items/spider"
+    },
+    "mob_en_cubeta_squid": {
+      "textures": "textures/items/squid"
+    },
+    "mob_en_cubeta_stray": {
+      "textures": "textures/items/stray"
+    },
+    "mob_en_cubeta_strider": {
+      "textures": "textures/items/strider"
+    },
+    "mob_en_cubeta_sulfur_cube": {
+      "textures": "textures/items/sulfur_cube"
+    },
+    "mob_en_cubeta_trader_llama": {
+      "textures": "textures/items/trader_llama"
+    },
+    "mob_en_cubeta_turtle": {
+      "textures": "textures/items/turtle"
+    },
+    "mob_en_cubeta_vex": {
+      "textures": "textures/items/vex"
+    },
+    "mob_en_cubeta_villager_v2": {
+      "textures": "textures/items/villager_v2"
+    },
+    "mob_en_cubeta_vindicator": {
+      "textures": "textures/items/vindicator"
+    },
+    "mob_en_cubeta_wandering_trader": {
+      "textures": "textures/items/wandering_trader"
+    },
+    "mob_en_cubeta_witch": {
+      "textures": "textures/items/witch"
+    },
+    "mob_en_cubeta_wither_skeleton": {
+      "textures": "textures/items/wither_skeleton"
+    },
+    "mob_en_cubeta_wolf": {
+      "textures": "textures/items/wolf"
+    },
+    "mob_en_cubeta_zoglin": {
+      "textures": "textures/items/zoglin"
+    },
+    "mob_en_cubeta_zombie": {
+      "textures": "textures/items/zombie"
+    },
+    "mob_en_cubeta_zombie_horse": {
+      "textures": "textures/items/zombie_horse"
+    },
+    "mob_en_cubeta_zombie_nautilus": {
+      "textures": "textures/items/zombie_nautilus"
+    },
+    "mob_en_cubeta_zombie_pigman": {
+      "textures": "textures/items/zombie_pigman"
+    },
+    "mob_en_cubeta_zombie_villager_v2": {
+      "textures": "textures/items/zombie_villager_v2"
+    }
+  }
+}

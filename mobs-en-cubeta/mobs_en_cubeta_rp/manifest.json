@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Mobs en cubeta (aspecto)",
+    "description": "Iconos de las cubetas con mobs.",
+    "uuid": "47d8905a-15ee-4aab-8115-3d99ba368579",
+    "version": [
+      1,
+      0,
+      2
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "50b6926e-4585-489c-b136-13277633bca7",
+      "version": [
+        1,
+        0,
+        2
+      ]
+    }
+  ]
+}

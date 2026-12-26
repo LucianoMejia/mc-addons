@@ -1,0 +1,46 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Mochilas grandes",
+    "description": "Mochilas de 54 casillas que se llevan con todo dentro.",
+    "uuid": "4188183a-84b4-43d5-9383-9da5ff695d41",
+    "version": [
+      1,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "0c6bc1fe-a128-4557-8c4a-d680748b9929",
+      "version": [
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "data",
+      "uuid": "2d1d3519-87d6-4a40-918f-aad1240fe601",
+      "version": [
+        1,
+        1,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0"
+    }
+  ]
+}

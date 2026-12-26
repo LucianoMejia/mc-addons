@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Mochilas grandes (aspecto)",
+    "description": "Modelo e icono de la mochila.",
+    "uuid": "f85c6182-9b84-44f8-8348-e4b63419d4ae",
+    "version": [
+      1,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "33525d11-05a8-4ada-8627-18e86416b7ef",
+      "version": [
+        1,
+        1,
+        0
+      ]
+    }
+  ]
+}

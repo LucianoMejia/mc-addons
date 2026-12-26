@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "mochilas:mochila_lime",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "Mochila lima"
+      },
+      "minecraft:icon": "mochilas_mochila_lime",
+      "minecraft:max_stack_size": 1,
+      "mochilas:colocar": {}
+    }
+  }
+}

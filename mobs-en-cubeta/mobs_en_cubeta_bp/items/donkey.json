@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "mob_en_cubeta:donkey",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "Cubeta con burro"
+      },
+      "minecraft:icon": "mob_en_cubeta_donkey",
+      "minecraft:max_stack_size": 1,
+      "mob_en_cubeta:soltar": {}
+    }
+  }
+}

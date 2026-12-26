@@ -1,0 +1,57 @@
+{
+  "resource_pack_name": "mochilas",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "mochilas_mochila": {
+      "textures": "textures/items/mochila"
+    },
+    "mochilas_mochila_white": {
+      "textures": "textures/items/mochila_white"
+    },
+    "mochilas_mochila_light_gray": {
+      "textures": "textures/items/mochila_light_gray"
+    },
+    "mochilas_mochila_gray": {
+      "textures": "textures/items/mochila_gray"
+    },
+    "mochilas_mochila_black": {
+      "textures": "textures/items/mochila_black"
+    },
+    "mochilas_mochila_brown": {
+      "textures": "textures/items/mochila_brown"
+    },
+    "mochilas_mochila_red": {
+      "textures": "textures/items/mochila_red"
+    },
+    "mochilas_mochila_orange": {
+      "textures": "textures/items/mochila_orange"
+    },
+    "mochilas_mochila_yellow": {
+      "textures": "textures/items/mochila_yellow"
+    },
+    "mochilas_mochila_lime": {
+      "textures": "textures/items/mochila_lime"
+    },
+    "mochilas_mochila_green": {
+      "textures": "textures/items/mochila_green"
+    },
+    "mochilas_mochila_cyan": {
+      "textures": "textures/items/mochila_cyan"
+    },
+    "mochilas_mochila_light_blue": {
+      "textures": "textures/items/mochila_light_blue"
+    },
+    "mochilas_mochila_blue": {
+      "textures": "textures/items/mochila_blue"
+    },
+    "mochilas_mochila_purple": {
+      "textures": "textures/items/mochila_purple"
+    },
+    "mochilas_mochila_magenta": {
+      "textures": "textures/items/mochila_magenta"
+    },
+    "mochilas_mochila_pink": {
+      "textures": "textures/items/mochila_pink"
+    }
+  }
+}

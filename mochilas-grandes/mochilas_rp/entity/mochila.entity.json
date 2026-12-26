@@ -1,0 +1,47 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mochilas:mochila",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "natural": "textures/entity/mochila",
+        "white": "textures/entity/mochila_white",
+        "light_gray": "textures/entity/mochila_light_gray",
+        "gray": "textures/entity/mochila_gray",
+        "black": "textures/entity/mochila_black",
+        "brown": "textures/entity/mochila_brown",
+        "red": "textures/entity/mochila_red",
+        "orange": "textures/entity/mochila_orange",
+        "yellow": "textures/entity/mochila_yellow",
+        "lime": "textures/entity/mochila_lime",
+        "green": "textures/entity/mochila_green",
+        "cyan": "textures/entity/mochila_cyan",
+        "light_blue": "textures/entity/mochila_light_blue",
+        "blue": "textures/entity/mochila_blue",
+        "purple": "textures/entity/mochila_purple",
+        "magenta": "textures/entity/mochila_magenta",
+        "pink": "textures/entity/mochila_pink"
+      },
+      "geometry": {
+        "default": "geometry.mochilas.mochila"
+      },
+      "animations": {
+        "abrir": "animation.mochilas.abrir",
+        "abierta": "animation.mochilas.abierta",
+        "cerrar": "animation.mochilas.cerrar",
+        "tapa": "controller.animation.mochilas.tapa"
+      },
+      "scripts": {
+        "animate": [
+          "tapa"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mochilas_mochila"
+      ]
+    }
+  }
+}

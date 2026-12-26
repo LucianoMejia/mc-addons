@@ -1,0 +1,39 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.mochilas_mochila": {
+      "arrays": {
+        "textures": {
+          "Array.colores": [
+            "Texture.natural",
+            "Texture.white",
+            "Texture.light_gray",
+            "Texture.gray",
+            "Texture.black",
+            "Texture.brown",
+            "Texture.red",
+            "Texture.orange",
+            "Texture.yellow",
+            "Texture.lime",
+            "Texture.green",
+            "Texture.cyan",
+            "Texture.light_blue",
+            "Texture.blue",
+            "Texture.purple",
+            "Texture.magenta",
+            "Texture.pink"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.colores[query.property('mochilas:color')]"
+      ]
+    }
+  }
+}
