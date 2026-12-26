@@ -36,7 +36,7 @@
         "baby_brown": "textures/entity/llama/llama_brown_baby",
         "baby_gray": "textures/entity/llama/llama_gray_baby",
         "baby_decor_wandering_trader": "textures/entity/llama/trader_llama_baby",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "geometry": {
         "default": "geometry.llama.v1.8",

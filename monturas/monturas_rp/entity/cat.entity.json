@@ -52,7 +52,7 @@
         "baby_tabby_tame": "textures/entity/cat/tabby_tame_baby",
         "baby_all_black_tame": "textures/entity/cat/allblackcat_tame_baby",
         "baby_jellie_tame": "textures/entity/cat/jellie_tame_baby",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "geometry": {
         "default": "geometry.cat",

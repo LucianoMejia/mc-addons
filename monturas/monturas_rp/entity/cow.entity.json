@@ -16,7 +16,7 @@
         "baby_default": "textures/entity/cow/cow_temperate_baby",
         "baby_cold": "textures/entity/cow/cow_cold_baby",
         "baby_warm": "textures/entity/cow/cow_warm_baby",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "geometry": {
         "default": "geometry.cow.v2",

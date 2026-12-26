@@ -10,7 +10,8 @@
       ],
       "textures": [
         "Texture.silla_montura"
-      ]
+      ],
+      "rebuild_animation_matrices": true
     }
   }
 }

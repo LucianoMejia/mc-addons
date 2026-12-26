@@ -900,7 +900,7 @@
               "max_rider_count": 2,
               "position": [
                 0,
-                1.18,
+                1.21,
                 0.36
               ]
             },
@@ -909,7 +909,7 @@
               "max_rider_count": 2,
               "position": [
                 0,
-                1.18,
+                1.21,
                 -0.48
               ]
             }
@@ -917,13 +917,28 @@
           "on_rider_enter_event": "monturas:subir",
           "on_rider_exit_event": "monturas:bajar"
         },
-        "minecraft:is_saddled": {},
         "minecraft:is_tamed": {},
-        "minecraft:behavior.player_ride_tamed": {
-          "priority": 0
-        },
         "minecraft:scale": {
           "value": 1
+        },
+        "minecraft:inventory": {
+          "inventory_size": 1,
+          "container_type": "horse"
+        },
+        "minecraft:equippable": {
+          "slots": [
+            {
+              "slot": 0,
+              "item": "saddle",
+              "accepted_items": [
+                "saddle"
+              ]
+            }
+          ]
+        },
+        "minecraft:is_saddled": {},
+        "minecraft:behavior.player_ride_tamed": {
+          "priority": 0
         },
         "minecraft:input_ground_controlled": {},
         "minecraft:can_power_jump": {},

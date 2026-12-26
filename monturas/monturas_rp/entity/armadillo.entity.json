@@ -15,7 +15,7 @@
       "textures": {
         "default": "textures/entity/armadillo",
         "baby": "textures/entity/armadillo/armadillo_baby",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "render_controllers": [
         "controller.render.armadillo.v2",

@@ -16,7 +16,7 @@
         "baby_angry": "textures/entity/bee/bee_angry_baby",
         "baby_nectar": "textures/entity/bee/bee_nectar_baby",
         "baby_angry_nectar": "textures/entity/bee/bee_angry_nectar_baby",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "geometry": {
         "default": "geometry.bee",

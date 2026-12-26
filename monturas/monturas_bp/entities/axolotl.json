@@ -176,21 +176,32 @@
             {
               "position": [
                 0,
-                0.15,
-                0.0
+                0.18,
+                0.04
               ]
             }
           ],
           "on_rider_enter_event": "monturas:subir",
           "on_rider_exit_event": "monturas:bajar"
         },
-        "minecraft:is_saddled": {},
         "minecraft:is_tamed": {},
-        "minecraft:behavior.player_ride_tamed": {
-          "priority": 0
-        },
         "minecraft:scale": {
           "value": 2
+        },
+        "minecraft:inventory": {
+          "inventory_size": 1,
+          "container_type": "horse"
+        },
+        "minecraft:equippable": {
+          "slots": [
+            {
+              "slot": 0,
+              "item": "saddle",
+              "accepted_items": [
+                "saddle"
+              ]
+            }
+          ]
         }
       },
       "monturas:sin_silla": {
@@ -199,16 +210,13 @@
         }
       },
       "monturas:en_agua": {
-        "minecraft:free_camera_controlled": {
-          "strafe_speed_modifier": 0.7,
-          "backwards_movement_modifier": 0.5
-        },
-        "minecraft:underwater_mount_breathing": {},
-        "minecraft:vertical_movement_action": {
-          "vertical_velocity": 0.35
-        }
+        "minecraft:underwater_mount_breathing": {}
       },
       "monturas:en_tierra": {
+        "minecraft:is_saddled": {},
+        "minecraft:behavior.player_ride_tamed": {
+          "priority": 0
+        },
         "minecraft:input_ground_controlled": {},
         "minecraft:can_power_jump": {},
         "minecraft:horse.jump_strength": {
@@ -217,10 +225,10 @@
       },
       "monturas:con_jinete": {
         "minecraft:movement": {
-          "value": 0.015
+          "value": 0.1
         },
         "minecraft:underwater_movement": {
-          "value": 0.084
+          "value": 0
         }
       },
       "monturas:sin_jinete": {

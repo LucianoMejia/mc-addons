@@ -23,7 +23,7 @@
         "baby_gold": "textures/entity/rabbit/rabbit_gold_baby",
         "baby_salt": "textures/entity/rabbit/rabbit_salt_baby",
         "baby_toast": "textures/entity/rabbit/rabbit_toast_baby",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "geometry": {
         "default": "geometry.rabbit.v2",

@@ -10,7 +10,7 @@
       "textures": {
         "default": "textures/entity/sea_turtle",
         "baby": "textures/entity/turtle/sea_turtle_baby",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "geometry": {
         "default": "geometry.turtle",

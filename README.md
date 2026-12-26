@@ -19,7 +19,7 @@ No usan experimentos ni necesitan activar los trucos.
 | Addon | Qué hace |
 | --- | --- |
 | [Mochilas grandes](#mochilas-grandes) | 54 espacios, 17 colores, se abren en la mano y se ven en la espalda |
-| [Monturas](#monturas) | Doma y monta a 33 criaturas, cada una con su habilidad |
+| [Monturas](#monturas) | Doma y monta a 21 animales, cada uno con su habilidad |
 | [Muerte y tumbas](#muerte-y-tumbas) | Tus cosas quedan en una tumba con llave donde moriste |
 | [Mobs en cubeta](#mobs-en-cubeta) | Atrapa casi cualquier mob y suéltalo donde quieras |
 | [Visión nocturna](#visión-nocturna) | Ver en la oscuridad con un comando |
@@ -49,14 +49,17 @@ Al abrir una mochila puesta en el suelo asoman algunos de los objetos que tiene.
 
 ## Monturas
 
-Doma, ensilla y monta a 33 criaturas amigables, cada una con su habilidad.
+Doma, ensilla y monta a 18 animales de cuatro patas y a 3 voladores, cada uno con su habilidad.
+
+<img src="monturas/vista-previa.png" alt="Todas las monturas ensilladas" width="720">
 
 1. **Golosina:** trigo, azúcar y manzana en la mesa de trabajo dan 4.
 2. **Domar:** clic derecho a una criatura adulta con la golosina. A veces hacen falta varias.
 3. **Ensillar:** clic derecho con una silla de montar. Las pequeñas crecen al ponérsela.
 4. **Montar:** clic derecho con la mano vacía. Solo su dueño lleva las riendas; en las de dos plazas puede subir otra persona después.
 5. **Habilidad especial:** doble salto.
-6. **Quitar la silla:** agáchate y haz clic derecho con la mano vacía.
+6. **Volar y nadar:** el loro, el murciélago y la abeja van hacia donde miras; salta para subir. La tortuga y el ajolote hacen lo mismo en el agua.
+7. **Quitar la silla:** abre el inventario mientras la montas y sácala, o agáchate y haz clic derecho con la mano vacía.
 
 <details>
 <summary>Todas las criaturas y sus habilidades</summary>
@@ -67,7 +70,6 @@ Doma, ensilla y monta a 33 criaturas amigables, cada una con su habilidad.
 | Champivaca | Tierra | 2 | Sopa de setas: regeneración |
 | Oveja | Tierra | 1 | Brinco de lana: salto alto, sin daño por caída |
 | Cabra | Tierra | 1 | Embestida: arremete y empuja enemigos |
-| Gallina | Tierra | 1 | Aleteo: impulso hacia arriba y caída lenta |
 | Conejo | Tierra | 1 | Gran salto: salto largo y velocidad |
 | Lobo | Tierra | 1 | Aullido: fuerza para ti, debilidad para los enemigos |
 | Gato | Tierra | 1 | Sigilo: invisibilidad y visión nocturna |
@@ -77,25 +79,14 @@ Doma, ensilla y monta a 33 criaturas amigables, cada una con su habilidad.
 | Oso polar | Tierra | 2 | Rugido: empuja y ralentiza enemigos |
 | Llama | Tierra | 2 | Escupitajo: daña a quien miras |
 | Llama del comerciante | Tierra | 2 | Escupitajo: daña a quien miras |
-| Gólem de hierro | Tierra | 2 | Golpe sísmico: lanza por el aire a los enemigos |
-| Gólem de nieve | Tierra | 1 | Ráfaga de nieve: seis bolas de nieve; no te quemas |
-| Gólem de cobre | Tierra | 1 | Descarga: daña y frena a los enemigos |
 | Sniffer | Tierra | 2 | Buen olfato: desentierra semillas |
 | Armadillo | Tierra | 1 | Caparazón: gran resistencia |
 | Rana | Tierra | 1 | Salto de rana: salto muy alto |
 | Tortuga | Agua | 1 | Coraza: gran resistencia |
 | Ajolote | Agua | 1 | Regeneración: recupera vida |
-| Delfín | Agua | 1 | Impulso: nado veloz |
-| Calamar | Agua | 1 | Nube de tinta: ciega a los enemigos |
-| Calamar luminoso | Agua | 1 | Destello: frena a los enemigos |
-| Bacalao | Agua | 1 | Coletazo: impulso al nadar |
-| Salmón | Agua | 1 | Remonte: el impulso más fuerte bajo el agua |
-| Pez tropical | Agua | 1 | Escurridizo: invisibilidad |
-| Pez globo | Agua | 1 | Espinas: envenena a los enemigos |
 | Loro | Aire | 1 | Ráfaga de vuelo: impulso en el aire |
 | Murciélago | Aire | 1 | Chillido: daña y debilita |
 | Abeja | Aire | 1 | Aguijón: envenena a los enemigos |
-| Allay | Aire | 1 | Recolectar: atrae los objetos cercanos |
 | Caballo | La del juego | - | Galope: impulso |
 | Burro | La del juego | - | Terco: resistencia |
 | Mula | La del juego | - | Coz: golpea alrededor |

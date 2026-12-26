@@ -11,7 +11,7 @@
         "temperate": "textures/entity/frog/temperate_frog",
         "cold": "textures/entity/frog/cold_frog",
         "warm": "textures/entity/frog/warm_frog",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "geometry": {
         "default": "geometry.frog",

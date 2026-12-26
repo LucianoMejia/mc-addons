@@ -14,7 +14,7 @@
         "siamese": "textures/entity/cat/siamese",
         "wild": "textures/entity/cat/ocelot",
         "baby_wild": "textures/entity/cat/ocelot_baby",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "geometry": {
         "default": "geometry.ocelot.v1.8",

@@ -11,7 +11,7 @@
       "textures": {
         "default": "textures/entity/sheep/sheep",
         "baby": "textures/entity/sheep/sheep_baby",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "geometry": {
         "default": "geometry.sheep.v1.8",

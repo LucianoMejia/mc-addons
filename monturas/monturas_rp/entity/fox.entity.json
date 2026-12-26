@@ -14,7 +14,7 @@
         "baby_arctic": "textures/entity/fox/fox_snow_baby",
         "baby_sleep_red": "textures/entity/fox/fox_sleep_baby",
         "baby_sleep_arctic": "textures/entity/fox/fox_snow_sleep_baby",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "geometry": {
         "default": "geometry.fox",

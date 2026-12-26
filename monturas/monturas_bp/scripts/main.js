@@ -1,5 +1,6 @@
 import { EntityComponentTypes, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { abilityOf, mountOf } from "./habilidades.js";
+import { isAquatic, steer } from "./pilotaje.js";
 
 const TREAT = "monturas:golosina";
 const SADDLE = "minecraft:saddle";
@@ -10,7 +11,6 @@ const TAME_CHANCE = 0.4;
 
 const isOurs = (entity) => entity.getProperty(SADDLED) !== undefined;
 const isBaby = (entity) => entity.hasComponent(EntityComponentTypes.IsBaby);
-const isAquatic = (entity) => ["turtle", "axolotl", "dolphin", "squid", "glow_squid", "cod", "salmon", "tropicalfish", "pufferfish"].includes(entity.typeId.replace("minecraft:", ""));
 const say = (player, text) => player.onScreenDisplay.setActionBar(text);
 
 function ownerOf(entity) {
@@ -21,6 +21,23 @@ function ownerOf(entity) {
     if (owner) return owner;
   }
   return undefined;
+}
+
+// La silla puesta es un objeto de verdad en su inventario, y desde ahí también se puede quitar.
+const saddleSlot = (entity) => entity.getComponent(EntityComponentTypes.Inventory)?.container;
+
+const hasSaddleItem = (entity) => saddleSlot(entity)?.getItem(0)?.typeId === SADDLE;
+
+// Aparte de las que se ensillan ahora, las ensilladas antes de tener inventario la reciben al cargarse.
+function storeSaddle(entity) {
+  if (entity.isValid && entity.getProperty(SADDLED) && !hasSaddleItem(entity))
+    saddleSlot(entity)?.setItem(0, new ItemStack(SADDLE));
+}
+
+function removeSaddle(entity) {
+  saddleSlot(entity)?.setItem(0, undefined);
+  entity.triggerEvent("monturas:desensillar");
+  entity.dimension.playSound("mob.horse.leather", entity.location);
 }
 
 function spendHeld(player, typeId) {
@@ -49,11 +66,10 @@ function tame(player, entity) {
     return;
   }
   entity.getComponent("minecraft:tameable")?.tame(player);
+  entity.getComponent("minecraft:tamemount")?.tameToPlayer(true, player);
   if (isOurs(entity)) {
     entity.addTag(OWNER_TAG + player.id);
     entity.triggerEvent("monturas:domar");
-  } else {
-    entity.getComponent("minecraft:tamemount")?.tameToPlayer(true, player);
   }
   for (let i = 0; i < 6; i++) {
     dimension.spawnParticle("minecraft:heart_particle", {
@@ -75,6 +91,7 @@ function saddle(player, entity) {
   entity.triggerEvent("monturas:ensillar");
   entity.triggerEvent("monturas:domar");
   if (isAquatic(entity)) entity.triggerEvent(entity.isInWater ? "monturas:mojar" : "monturas:secar");
+  system.runTimeout(() => storeSaddle(entity), 1);
   entity.dimension.playSound("mob.horse.leather", entity.location);
   say(player, "§aClic derecho para montar. Agáchate y toca con la mano vacía para quitar la silla");
 }
@@ -84,9 +101,8 @@ function unsaddle(player, entity) {
   if (ownerOf(entity) !== player.id) return say(player, "§cNo es tuya");
   const seats = entity.getComponent(EntityComponentTypes.Rideable);
   if (seats?.getRiders().length > 0) return say(player, "§7Primero tienen que bajarse");
-  entity.triggerEvent("monturas:desensillar");
+  removeSaddle(entity);
   entity.dimension.spawnItem(new ItemStack(SADDLE), entity.location);
-  entity.dimension.playSound("mob.horse.leather", entity.location);
 }
 
 function ride(player, entity) {
@@ -95,6 +111,7 @@ function ride(player, entity) {
   const riders = seats.getRiders();
   const isOwner = ownerOf(entity) === player.id;
   if (!isOwner && riders.length === 0) return say(player, "§cSolo su dueño puede llevar las riendas");
+  storeSaddle(entity);
   if (riders.length >= seats.seatCount || !seats.addRider(player)) return say(player, "§7No queda sitio");
 }
 
@@ -128,7 +145,9 @@ system.runInterval(() => {
   for (const player of world.getAllPlayers()) {
     const mount = mountOf(player);
     if (mount?.id === lastMount.get(player.id)) {
-      if (mount && isOurs(mount) && isAquatic(mount)) updateWater(mount);
+      if (!mount || !isOurs(mount)) continue;
+      if (saddleSlot(mount) && !hasSaddleItem(mount)) removeSaddle(mount);
+      else if (isAquatic(mount)) updateWater(mount);
       continue;
     }
     lastMount.set(player.id, mount?.id);
@@ -136,6 +155,13 @@ system.runInterval(() => {
     if (skill) say(player, `§aDoble salto: ${skill.name}`);
   }
 }, 5);
+
+system.runInterval(() => {
+  for (const player of world.getAllPlayers()) {
+    const mount = mountOf(player);
+    if (mount && isOurs(mount)) steer(player, mount);
+  }
+});
 
 // En el agua se nada en todas direcciones; fuera, se camina despacio.
 function updateWater(mount) {
@@ -145,9 +171,15 @@ function updateWater(mount) {
   mount.triggerEvent(isWet ? "monturas:mojar" : "monturas:secar");
 }
 
+// Al morir, el juego ya suelta la silla de las que la llevan en su inventario.
 world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
-  if (deadEntity instanceof Player || !deadEntity.isValid || !isOurs(deadEntity) || !deadEntity.getProperty(SADDLED)) return;
+  if (deadEntity instanceof Player || !deadEntity.isValid || !isOurs(deadEntity)) return;
+  if (!deadEntity.getProperty(SADDLED) || saddleSlot(deadEntity)) return;
   deadEntity.dimension.spawnItem(new ItemStack(SADDLE), deadEntity.location);
+});
+
+world.afterEvents.entityLoad.subscribe(({ entity }) => {
+  if (entity.isValid && isOurs(entity)) storeSaddle(entity);
 });
 
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => wasWet.delete(removedEntityId));

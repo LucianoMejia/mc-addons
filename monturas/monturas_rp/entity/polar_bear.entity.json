@@ -10,7 +10,7 @@
       "textures": {
         "default": "textures/entity/polar_bear",
         "baby": "textures/entity/polar_bear/polar_bear_baby",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "geometry": {
         "default": "geometry.polarbear",

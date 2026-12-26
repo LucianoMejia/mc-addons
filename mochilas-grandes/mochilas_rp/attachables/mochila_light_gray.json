@@ -2,7 +2,10 @@
   "format_version": "1.10.0",
   "minecraft:attachable": {
     "description": {
-      "identifier": "mochilas:mochila_light_gray",
+      "identifier": "mochilas:mochila_light_gray.player",
+      "item": {
+        "mochilas:mochila_light_gray": "query.owner_identifier == 'minecraft:player'"
+      },
       "materials": {
         "default": "entity_alphatest"
       },
@@ -17,9 +20,6 @@
         "primera_persona": "animation.mochilas.primera_persona"
       },
       "scripts": {
-        "pre_animation": [
-          "v.puesta = q.is_item_name_any('slot.armor.chest', 0, 'mochilas:mochila_light_gray') || q.is_item_name_any('slot.weapon.offhand', 'mochilas:mochila_light_gray');"
-        ],
         "animate": [
           {
             "tercera_persona": "!c.is_first_person"

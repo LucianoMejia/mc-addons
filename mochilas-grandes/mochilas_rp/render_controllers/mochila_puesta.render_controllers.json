@@ -10,17 +10,6 @@
       ],
       "textures": [
         "Texture.default"
-      ],
-      "part_visibility": [
-        {
-          "*": true
-        },
-        {
-          "mochila_espalda": "v.puesta"
-        },
-        {
-          "mochila_mano": "!v.puesta"
-        }
       ]
     },
     "controller.render.mochilas_bolsa": {

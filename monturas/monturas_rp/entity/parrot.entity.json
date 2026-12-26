@@ -13,7 +13,7 @@
         "red_blue": "textures/entity/parrot/parrot_red_blue",
         "yellow_blue": "textures/entity/parrot/parrot_yellow_blue",
         "grey": "textures/entity/parrot/parrot_grey",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "geometry": {
         "default": "geometry.parrot",

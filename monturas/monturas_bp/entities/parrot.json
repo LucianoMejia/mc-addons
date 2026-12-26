@@ -301,7 +301,7 @@
             {
               "position": [
                 0,
-                0.43,
+                0.34,
                 0.06
               ]
             }
@@ -309,20 +309,24 @@
           "on_rider_enter_event": "monturas:subir",
           "on_rider_exit_event": "monturas:bajar"
         },
-        "minecraft:is_saddled": {},
         "minecraft:is_tamed": {},
-        "minecraft:behavior.player_ride_tamed": {
-          "priority": 0
-        },
         "minecraft:scale": {
           "value": 3
         },
-        "minecraft:free_camera_controlled": {
-          "strafe_speed_modifier": 0.7,
-          "backwards_movement_modifier": 0.5
+        "minecraft:inventory": {
+          "inventory_size": 1,
+          "container_type": "horse"
         },
-        "minecraft:vertical_movement_action": {
-          "vertical_velocity": 0.4
+        "minecraft:equippable": {
+          "slots": [
+            {
+              "slot": 0,
+              "item": "saddle",
+              "accepted_items": [
+                "saddle"
+              ]
+            }
+          ]
         }
       },
       "monturas:sin_silla": {
@@ -332,10 +336,10 @@
       },
       "monturas:con_jinete": {
         "minecraft:movement": {
-          "value": 0.02
+          "value": 0
         },
         "minecraft:flying_speed": {
-          "value": 0.02
+          "value": 0
         },
         "minecraft:physics": {
           "has_gravity": false

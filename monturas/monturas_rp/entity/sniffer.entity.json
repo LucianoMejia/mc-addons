@@ -10,7 +10,7 @@
       "textures": {
         "default": "textures/entity/sniffer/sniffer",
         "baby": "textures/entity/sniffer/snifflet",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "scripts": {
         "pre_animation": [

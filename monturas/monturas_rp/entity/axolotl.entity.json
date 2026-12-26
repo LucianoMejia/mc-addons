@@ -19,7 +19,7 @@
         "baby_gold": "textures/entity/axolotl/axolotl_gold_baby",
         "baby_lucy": "textures/entity/axolotl/axolotl_lucy_baby",
         "baby_wild": "textures/entity/axolotl/axolotl_wild_baby",
-        "silla_montura": "textures/entity/silla_montura"
+        "silla_montura": "textures/entity/horse2/horse_brown"
       },
       "geometry": {
         "default": "geometry.axolotl",
