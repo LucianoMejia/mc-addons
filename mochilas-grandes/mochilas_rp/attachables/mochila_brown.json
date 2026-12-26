@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "mochilas:mochila_brown",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/mochila_brown"
+      },
+      "geometry": {
+        "default": "geometry.mochilas.puesta"
+      },
+      "animations": {
+        "espalda": "animation.mochilas.en_espalda",
+        "mano": "animation.mochilas.en_mano",
+        "mano_primera_persona": "animation.mochilas.en_mano_primera_persona",
+        "oculta": "animation.mochilas.oculta"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "espalda": "c.item_slot == 'off_hand' && !c.is_first_person"
+          },
+          {
+            "oculta": "c.item_slot == 'off_hand' && c.is_first_person"
+          },
+          {
+            "mano": "c.item_slot != 'off_hand' && !c.is_first_person"
+          },
+          {
+            "mano_primera_persona": "c.item_slot != 'off_hand' && c.is_first_person"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mochilas_puesta"
+      ]
+    }
+  }
+}

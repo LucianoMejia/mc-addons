@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mochilas:bolsa",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/mochila"
+      },
+      "geometry": {
+        "default": "geometry.mochilas.bolsa"
+      },
+      "render_controllers": [
+        "controller.render.mochilas_puesta"
+      ]
+    }
+  }
+}

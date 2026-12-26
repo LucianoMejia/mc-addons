@@ -10,6 +10,10 @@ import {
 } from "@minecraft/server";
 
 const BACKPACK = "mochilas:mochila";
+// Soporte sin cuerpo que enseña dos objetos asomando por la mochila abierta.
+const SHOWCASE = "mochilas:muestra";
+// Contenedor invisible que acompaña al jugador para abrir la mochila sin ponerla en el suelo.
+const CARRIER = "mochilas:bolsa";
 // Una mochila recogida se guarda entera en una estructura del mundo; el objeto lleva su identificador.
 const CONTENTS_ID = "mochilas:id";
 const COOLDOWN_TICKS = 10;
@@ -51,13 +55,23 @@ function isCoolingDown(player) {
   return elapsed < COOLDOWN_TICKS;
 }
 
+const newId = () => `${CONTENTS_ID}${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+const loreFor = (used, size) => (used > 0 ? [`§r§7${used} de ${size} casillas ocupadas`] : []);
+const equipmentOf = (player) => player.getComponent(EntityComponentTypes.Equippable);
+
 const containerOf = (entity) => entity.getComponent(EntityComponentTypes.Inventory).container;
 
-// Se sube un momento a lo alto del mundo para que la estructura no incluya nada de alrededor.
+// Lo alto del mundo, donde una estructura no incluye nada de alrededor.
+const cornerAbove = (dimension, { x, z }) => ({
+  x: Math.floor(x),
+  y: dimension.heightRange.max - 4,
+  z: Math.floor(z),
+});
+
 function storeBackpack(backpack, id) {
   const { dimension } = backpack;
   const origin = backpack.location;
-  const corner = { x: Math.floor(origin.x), y: dimension.heightRange.max - 4, z: Math.floor(origin.z) };
+  const corner = cornerAbove(dimension, origin);
   backpack.addTag(id);
   try {
     backpack.teleport({ x: corner.x + 0.5, y: corner.y, z: corner.z + 0.5 });
@@ -82,7 +96,7 @@ function pickUp(player, backpack) {
   const contents = containerOf(backpack);
   const used = contents.size - contents.emptySlotsCount;
   if (used > 0) {
-    const id = `${CONTENTS_ID}${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+    const id = newId();
     try {
       storeBackpack(backpack, id);
     } catch (error) {
@@ -91,7 +105,7 @@ function pickUp(player, backpack) {
       return;
     }
     item.setDynamicProperty(CONTENTS_ID, id);
-    item.setLore([`§r§7${used} de ${contents.size} casillas ocupadas`]);
+    item.setLore(loreFor(used, contents.size));
   }
   backpack.remove();
   const rest = containerOf(player).addItem(item);
@@ -118,15 +132,14 @@ function restoreBackpack(id, dimension, spot) {
   const [backpack] = dimension.getEntities({ type: BACKPACK, tags: [id], location: spot, maxDistance: 4 });
   if (!backpack) return undefined;
   backpack.removeTag(id);
-  structureManager.delete(id);
   return backpack;
 }
 
 function putDown(player, block, face) {
-  const hand = player.getComponent(EntityComponentTypes.Equippable);
+  const hand = equipmentOf(player);
   const item = hand.getEquipment(EquipmentSlot.Mainhand);
   const color = colorOfItem(item);
-  if (color < 0 || isCoolingDown(player)) return;
+  if (color < 0 || isOpenInHand(item.getDynamicProperty(CONTENTS_ID)) || isCoolingDown(player)) return;
   const [dx, dy, dz] = FACES[face];
   const { dimension } = block;
   const spot = { x: block.x + dx, y: block.y + dy, z: block.z + dz };
@@ -141,6 +154,7 @@ function putDown(player, block, face) {
     player.onScreenDisplay.setActionBar("§cAquí no se puede poner la mochila");
     return;
   }
+  if (id) world.structureManager.delete(id);
   backpack.nameTag = item.nameTag ?? "";
   backpack.setProperty(COLOR, color);
   backpack.setProperty(OPEN, false);
@@ -158,7 +172,7 @@ function putDown(player, block, face) {
 
 function dye(player, backpack) {
   if (!player.isValid || !backpack.isValid || isCoolingDown(player)) return;
-  const hand = player.getComponent(EntityComponentTypes.Equippable);
+  const hand = equipmentOf(player);
   const item = hand.getEquipment(EquipmentSlot.Mainhand);
   const color = colorOfDye(item);
   if (color < 0 || backpack.getProperty(COLOR) === color) return;
@@ -174,8 +188,263 @@ function dye(player, backpack) {
   }
 }
 
-// Quién tiene abierta cada mochila, para cerrar la tapa cuando sale el último.
+// Mochila que cada jugador puede abrir sin soltarla. Mientras está cerrada el contenedor va vacío:
+// el contenido vive en la estructura, se carga al abrir y se vuelve a guardar con cada cambio.
+const carried = new Map();
+
+const isOpenInHand = (id) => id !== undefined && [...carried.values()].some((session) => session.id === id);
+
+function readContents(id, dimension, location) {
+  if (!world.structureManager.get(id)) return [];
+  const backpack = restoreBackpack(id, dimension, cornerAbove(dimension, location));
+  if (!backpack) return undefined;
+  const container = containerOf(backpack);
+  const items = [];
+  for (let slot = 0; slot < container.size; slot++) items.push(container.getItem(slot));
+  backpack.remove();
+  return items;
+}
+
+function writeContents(id, contents, dimension, location) {
+  const { structureManager } = world;
+  if (contents.emptySlotsCount === contents.size) {
+    structureManager.delete(id);
+    return;
+  }
+  const backpack = dimension.spawnEntity(BACKPACK, cornerAbove(dimension, location));
+  try {
+    const copy = containerOf(backpack);
+    for (let slot = 0; slot < contents.size; slot++) copy.setItem(slot, contents.getItem(slot));
+    structureManager.delete(id);
+    storeBackpack(backpack, id);
+  } finally {
+    backpack.remove();
+  }
+}
+
+const summaryOf = (container) => {
+  let summary = "";
+  for (let slot = 0; slot < container.size; slot++) {
+    const item = container.getItem(slot);
+    summary += item ? `${item.typeId}*${item.amount},` : ",";
+  }
+  return summary;
+};
+
+// Una mochila guardada dentro de sí misma se perdería, así que vuelve al jugador.
+function returnItself(player, { id, entity }) {
+  const contents = containerOf(entity);
+  for (let slot = 0; slot < contents.size; slot++) {
+    const item = contents.getItem(slot);
+    if (item?.getDynamicProperty(CONTENTS_ID) !== id) continue;
+    contents.setItem(slot, undefined);
+    const rest = containerOf(player).addItem(item);
+    if (rest) player.dimension.spawnItem(rest, player.location);
+    player.onScreenDisplay.setActionBar("§cLa mochila no cabe dentro de sí misma");
+  }
+}
+
+function save(session) {
+  const { entity, id } = session;
+  const contents = containerOf(entity);
+  writeContents(id, contents, entity.dimension, entity.location);
+  session.summary = summaryOf(contents);
+}
+
+function updateLore(player, id, lore) {
+  const inventory = containerOf(player);
+  for (let slot = 0; slot < inventory.size; slot++) {
+    const item = inventory.getItem(slot);
+    if (item?.getDynamicProperty(CONTENTS_ID) !== id) continue;
+    item.setLore(lore);
+    inventory.setItem(slot, item);
+    return;
+  }
+  const equipment = equipmentOf(player);
+  const worn = equipment.getEquipment(EquipmentSlot.Offhand);
+  if (worn?.getDynamicProperty(CONTENTS_ID) !== id) return;
+  worn.setLore(lore);
+  equipment.setEquipment(EquipmentSlot.Offhand, worn);
+}
+
+function discard(playerId) {
+  const session = carried.get(playerId);
+  carried.delete(playerId);
+  if (session?.entity.isValid) session.entity.remove();
+}
+
+function openCarried(player, entity) {
+  const session = carried.get(player.id);
+  if (session?.entity.id !== entity.id) {
+    entity.remove();
+    return;
+  }
+  if (session.id) {
+    session.isClosing = false;
+    return;
+  }
+  const equipment = equipmentOf(player);
+  const item = equipment.getEquipment(session.slot);
+  const id = item?.getDynamicProperty(CONTENTS_ID) ?? newId();
+  if (colorOfItem(item) < 0 || isOpenInHand(id)) {
+    discard(player.id);
+    return;
+  }
+  const items = readContents(id, player.dimension, player.location);
+  if (!items) {
+    discard(player.id);
+    player.onScreenDisplay.setActionBar("§cAquí no se puede abrir la mochila");
+    return;
+  }
+  if (item.getDynamicProperty(CONTENTS_ID) !== id) {
+    item.setDynamicProperty(CONTENTS_ID, id);
+    equipment.setEquipment(session.slot, item);
+  }
+  const contents = containerOf(entity);
+  items.forEach((stored, slot) => contents.setItem(slot, stored));
+  session.id = id;
+  session.summary = summaryOf(contents);
+  player.playSound("bundle.insert");
+}
+
+function closeCarried(player, session) {
+  returnItself(player, session);
+  save(session);
+  const contents = containerOf(session.entity);
+  updateLore(player, session.id, loreFor(contents.size - contents.emptySlotsCount, contents.size));
+  discard(player.id);
+  player.playSound("armor.equip_leather");
+}
+
+const REACH = 6;
+
+const aimsAtNothing = (player) =>
+  !player.getBlockFromViewDirection({ maxDistance: REACH }) &&
+  player.getEntitiesFromViewDirection({ maxDistance: REACH, excludeTypes: [CARRIER] }).length === 0;
+
+// La de la mano se abre de pie, porque agachado se pone; la de la espalda, agachado y con la mano vacía.
+function slotToOpen(player) {
+  const equipment = equipmentOf(player);
+  const held = equipment.getEquipment(EquipmentSlot.Mainhand);
+  if (colorOfItem(held) >= 0) return player.isSneaking ? undefined : EquipmentSlot.Mainhand;
+  if (held || !player.isSneaking || colorOfItem(equipment.getEquipment(EquipmentSlot.Offhand)) < 0) return undefined;
+  return aimsAtNothing(player) ? EquipmentSlot.Offhand : undefined;
+}
+
+// Va a la altura de los ojos y un poco por delante del movimiento, para que el clic siempre le dé.
+function followSpot(player) {
+  const eyes = player.getHeadLocation();
+  const speed = player.getVelocity();
+  return { x: eyes.x + speed.x * 3, y: eyes.y + speed.y * 3, z: eyes.z + speed.z * 3 };
+}
+
+// Con la mochila abierta no se puede caminar: si camina es que ya la cerró.
+function isWalking(player) {
+  const { x, y } = player.inputInfo.getMovementVector();
+  return x !== 0 || y !== 0;
+}
+
+function updateCarried(player) {
+  const session = carried.get(player.id);
+  if (session && !session.entity.isValid) {
+    carried.delete(player.id);
+    return;
+  }
+  if (session?.id) {
+    if (session.isClosing || isWalking(player) || session.entity.dimension.id !== player.dimension.id) {
+      closeCarried(player, session);
+      return;
+    }
+    returnItself(player, session);
+    if (summaryOf(containerOf(session.entity)) !== session.summary) save(session);
+    session.entity.teleport(followSpot(player));
+    return;
+  }
+  const slot = slotToOpen(player);
+  if (session && (slot !== session.slot || session.entity.dimension.id !== player.dimension.id)) discard(player.id);
+  if (!slot) return;
+  const current = carried.get(player.id);
+  if (current) current.entity.teleport(followSpot(player));
+  else carried.set(player.id, { entity: player.dimension.spawnEntity(CARRIER, followSpot(player)), slot });
+}
+
+system.runInterval(() => {
+  for (const player of world.getAllPlayers()) {
+    try {
+      updateCarried(player);
+    } catch (error) {
+      console.warn(`Mochila de ${player.name}: ${error}`);
+    }
+  }
+});
+
+function wear(player) {
+  const equipment = equipmentOf(player);
+  const item = equipment.getEquipment(EquipmentSlot.Mainhand);
+  if (colorOfItem(item) < 0 || isCoolingDown(player)) return;
+  if (equipment.getEquipment(EquipmentSlot.Offhand)) {
+    player.onScreenDisplay.setActionBar("§cTienes ocupada la mano izquierda");
+    return;
+  }
+  equipment.setEquipment(EquipmentSlot.Offhand, item);
+  equipment.setEquipment(EquipmentSlot.Mainhand, undefined);
+  player.playSound("armor.equip_leather");
+  player.onScreenDisplay.setActionBar("Para abrirla: agáchate con la mano vacía, mira al aire y haz clic derecho");
+}
+
+// Agachado: sobre un bloque la pone en el suelo y al aire se la cuelga en la espalda.
+function useSneaking(player) {
+  const aimed = player.getBlockFromViewDirection({ maxDistance: REACH });
+  if (aimed) putDown(player, aimed.block, aimed.face);
+  else wear(player);
+}
+
 const viewers = new Map();
+
+// Objetos que asoman de cada mochila abierta en el suelo. Son copias que solo se ven.
+const showcases = new Map();
+const SHOWCASE_ROWS = 2;
+const HANDS = ["slot.weapon.mainhand", "slot.weapon.offhand"];
+
+function hideItems(backpackId) {
+  for (const holder of showcases.get(backpackId)?.holders ?? []) if (holder.isValid) holder.remove();
+  showcases.delete(backpackId);
+}
+
+function showItems(backpack) {
+  const contents = containerOf(backpack);
+  const types = new Set();
+  for (let slot = 0; slot < contents.size && types.size < SHOWCASE_ROWS * HANDS.length; slot++) {
+    const item = contents.getItem(slot);
+    if (item) types.add(item.typeId);
+  }
+  const summary = [...types].join();
+  if (showcases.get(backpack.id)?.summary === summary) return;
+  hideItems(backpack.id);
+  const shown = [...types];
+  const holders = [];
+  showcases.set(backpack.id, { summary, holders });
+  for (let row = 0; row * HANDS.length < shown.length; row++) {
+    const holder = backpack.dimension.spawnEntity(SHOWCASE, backpack.location);
+    holders.push(holder);
+    holder.setProperty("mochilas:fila", row);
+    holder.teleport(backpack.location, { rotation: backpack.getRotation() });
+    HANDS.forEach((hand, i) => {
+      const type = shown[row * HANDS.length + i];
+      if (type) holder.runCommand(`replaceitem entity @s ${hand} 0 ${type}`);
+    });
+  }
+}
+
+system.runInterval(() => {
+  for (const id of new Set([...viewers.keys(), ...showcases.keys()])) {
+    const backpack = world.getEntity(id);
+    if (backpack?.isValid && backpack.getProperty(OPEN)) showItems(backpack);
+    else hideItems(id);
+  }
+}, 5);
+
+// `viewers` guarda quién tiene abierta cada mochila, para cerrar la tapa cuando sale el último.
 
 function setViewing(backpack, viewer, isViewing) {
   const current = viewers.get(backpack.id) ?? new Set();
@@ -191,6 +460,15 @@ function setViewing(backpack, viewer, isViewing) {
 
 world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
   const { player, target } = event;
+  if (target.typeId === CARRIER) {
+    if (carried.get(player.id)?.entity.id !== target.id) {
+      event.cancel = true;
+    } else if (player.isSneaking && colorOfItem(event.itemStack) >= 0) {
+      event.cancel = true;
+      system.run(() => useSneaking(player));
+    }
+    return;
+  }
   if (target.typeId !== BACKPACK) return;
   if (player.isSneaking) {
     event.cancel = true;
@@ -202,11 +480,16 @@ world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
 });
 
 world.afterEvents.entityContainerOpened.subscribe(({ entity, openSource }) => {
-  if (entity.isValid && entity.typeId === BACKPACK) setViewing(entity, openSource.entity?.id, true);
+  if (!entity.isValid) return;
+  if (entity.typeId === BACKPACK) setViewing(entity, openSource.entity?.id, true);
+  if (entity.typeId === CARRIER && openSource.entity instanceof Player) openCarried(openSource.entity, entity);
 });
 
 world.afterEvents.entityContainerClosed.subscribe(({ entity, closeSource }) => {
-  if (entity.isValid && entity.typeId === BACKPACK) setViewing(entity, closeSource.entity?.id, false);
+  if (!entity.isValid) return;
+  if (entity.typeId === BACKPACK) setViewing(entity, closeSource.entity?.id, false);
+  const session = carried.get(closeSource.entity?.id);
+  if (session?.entity.id === entity.id) session.isClosing = true;
 });
 
 // Si el servidor se apagó con una mochila abierta, al volver a cargarla se cierra.
@@ -222,20 +505,27 @@ world.afterEvents.entityHitEntity.subscribe(
   { entityTypes: ["minecraft:player"] }
 );
 
-// Nada puede romper una mochila puesta, ni siquiera /kill.
+// Nada puede romper una mochila, ni siquiera /kill.
 world.beforeEvents.entityHurt.subscribe(
   (event) => {
     event.cancel = true;
   },
-  { entityFilter: { type: BACKPACK } }
+  { entityFilter: { families: ["mochila"] } }
 );
 
-world.afterEvents.playerLeave.subscribe(({ playerId }) => lastAction.delete(playerId));
+// Cada cambio ya quedó guardado, así que al salir basta con quitar el contenedor.
+world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+  lastAction.delete(playerId);
+  discard(playerId);
+});
 
 system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
   itemComponentRegistry.registerCustomComponent("mochilas:colocar", {
     onUseOn: ({ source, block, blockFace }) => {
-      if (source instanceof Player) putDown(source, block, blockFace);
+      if (source instanceof Player && source.isSneaking) putDown(source, block, blockFace);
+    },
+    onUse: ({ source }) => {
+      if (source.isSneaking && !source.getBlockFromViewDirection({ maxDistance: REACH })) wear(source);
     },
   });
 });

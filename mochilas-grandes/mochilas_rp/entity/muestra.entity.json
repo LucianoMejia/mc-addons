@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "mochilas:muestra",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/mochila"
+      },
+      "geometry": {
+        "default": "geometry.mochilas.muestra"
+      },
+      "animations": {
+        "asomar": "animation.mochilas.asomar"
+      },
+      "scripts": {
+        "animate": [
+          "asomar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.mochilas_puesta"
+      ]
+    }
+  }
+}
