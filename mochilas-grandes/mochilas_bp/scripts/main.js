@@ -41,8 +41,31 @@ const COLORS = [
   "pink",
 ];
 
+// Los mismos nombres que muestran los objetos, en el orden de `COLORS`.
+const NAMES = [
+  "Mochila grande",
+  "Mochila blanca",
+  "Mochila gris claro",
+  "Mochila gris",
+  "Mochila negra",
+  "Mochila marrón",
+  "Mochila roja",
+  "Mochila naranja",
+  "Mochila amarilla",
+  "Mochila lima",
+  "Mochila verde",
+  "Mochila cian",
+  "Mochila azul claro",
+  "Mochila azul",
+  "Mochila morada",
+  "Mochila magenta",
+  "Mochila rosa",
+];
+
 const itemTypeFor = (color) => (color === 0 ? BACKPACK : `${BACKPACK}_${COLORS[color]}`);
 const colorOfItem = (item) => COLORS.findIndex((_, color) => itemTypeFor(color) === item?.typeId);
+// Es también el título de la ventana: el nombre del yunque o, si no tiene, el del objeto.
+const nameOfItem = (item) => item.nameTag ?? NAMES[colorOfItem(item)];
 const colorOfDye = (item) => COLORS.findIndex((name) => name && item?.typeId === `minecraft:${name}_dye`);
 
 const lastAction = new Map();
@@ -92,7 +115,7 @@ function storeBackpack(backpack, id) {
 function pickUp(player, backpack) {
   if (!player.isValid || !backpack.isValid || !player.isSneaking || isCoolingDown(player)) return;
   const item = new ItemStack(itemTypeFor(backpack.getProperty(COLOR)), 1);
-  if (backpack.nameTag) item.nameTag = backpack.nameTag;
+  if (backpack.nameTag && !NAMES.includes(backpack.nameTag)) item.nameTag = backpack.nameTag;
   const contents = containerOf(backpack);
   const used = contents.size - contents.emptySlotsCount;
   if (used > 0) {
@@ -136,6 +159,7 @@ function restoreBackpack(id, dimension, spot) {
 }
 
 function putDown(player, block, face) {
+  finishCarried(player);
   const hand = equipmentOf(player);
   const item = hand.getEquipment(EquipmentSlot.Mainhand);
   const color = colorOfItem(item);
@@ -155,7 +179,7 @@ function putDown(player, block, face) {
     return;
   }
   if (id) world.structureManager.delete(id);
-  backpack.nameTag = item.nameTag ?? "";
+  backpack.nameTag = nameOfItem(item);
   backpack.setProperty(COLOR, color);
   backpack.setProperty(OPEN, false);
   // El bolsillo queda mirando al jugador, en ángulo recto.
@@ -176,6 +200,7 @@ function dye(player, backpack) {
   const item = hand.getEquipment(EquipmentSlot.Mainhand);
   const color = colorOfDye(item);
   if (color < 0 || backpack.getProperty(COLOR) === color) return;
+  if (!backpack.nameTag || NAMES.includes(backpack.nameTag)) backpack.nameTag = NAMES[color];
   backpack.setProperty(COLOR, color);
   backpack.playAnimation("animation.mochilas.tenir");
   backpack.dimension.playSound("sign.dye.use", backpack.location);
@@ -303,6 +328,7 @@ function openCarried(player, entity) {
   const contents = containerOf(entity);
   items.forEach((stored, slot) => contents.setItem(slot, stored));
   session.id = id;
+  session.openedAt = system.currentTick;
   session.summary = summaryOf(contents);
   player.playSound("bundle.insert");
 }
@@ -314,6 +340,12 @@ function closeCarried(player, session) {
   updateLore(player, session.id, loreFor(contents.size - contents.emptySlotsCount, contents.size));
   discard(player.id);
   player.playSound("armor.equip_leather");
+}
+
+// Si va a usar la mochila de otra forma es que ya cerró la ventana.
+function finishCarried(player) {
+  const session = carried.get(player.id);
+  if (session?.id && session.entity.isValid) closeCarried(player, session);
 }
 
 const REACH = 6;
@@ -338,10 +370,26 @@ function followSpot(player) {
   return { x: eyes.x + speed.x * 3, y: eyes.y + speed.y * 3, z: eyes.z + speed.z * 3 };
 }
 
-// Con la mochila abierta no se puede caminar: si camina es que ya la cerró.
-function isWalking(player) {
+// Tras el clic la cámara aún puede moverse un instante mientras llega la ventana.
+const SETTLE_TICKS = 10;
+
+// Con la ventana abierta no se puede caminar, mirar a otro lado ni cambiar de postura: si lo hace, ya la cerró.
+function hasMoved(player, session) {
   const { x, y } = player.inputInfo.getMovementVector();
-  return x !== 0 || y !== 0;
+  const view = player.getRotation();
+  const isSettling = system.currentTick - session.openedAt < SETTLE_TICKS;
+  if (isSettling || !session.view) {
+    session.view = view;
+    session.isSneaking = player.isSneaking;
+    return false;
+  }
+  return (
+    x !== 0 ||
+    y !== 0 ||
+    Math.abs(view.x - session.view.x) > 1 ||
+    Math.abs(view.y - session.view.y) > 1 ||
+    player.isSneaking !== session.isSneaking
+  );
 }
 
 function updateCarried(player) {
@@ -351,7 +399,7 @@ function updateCarried(player) {
     return;
   }
   if (session?.id) {
-    if (session.isClosing || isWalking(player) || session.entity.dimension.id !== player.dimension.id) {
+    if (session.isClosing || hasMoved(player, session) || session.entity.dimension.id !== player.dimension.id) {
       closeCarried(player, session);
       return;
     }
@@ -363,9 +411,15 @@ function updateCarried(player) {
   const slot = slotToOpen(player);
   if (session && (slot !== session.slot || session.entity.dimension.id !== player.dimension.id)) discard(player.id);
   if (!slot) return;
-  const current = carried.get(player.id);
-  if (current) current.entity.teleport(followSpot(player));
-  else carried.set(player.id, { entity: player.dimension.spawnEntity(CARRIER, followSpot(player)), slot });
+  let current = carried.get(player.id);
+  if (current) {
+    current.entity.teleport(followSpot(player));
+  } else {
+    current = { entity: player.dimension.spawnEntity(CARRIER, followSpot(player)), slot };
+    carried.set(player.id, current);
+  }
+  const name = nameOfItem(equipmentOf(player).getEquipment(slot));
+  if (current.entity.nameTag !== name) current.entity.nameTag = name;
 }
 
 system.runInterval(() => {
@@ -379,6 +433,7 @@ system.runInterval(() => {
 });
 
 function wear(player) {
+  finishCarried(player);
   const equipment = equipmentOf(player);
   const item = equipment.getEquipment(EquipmentSlot.Mainhand);
   if (colorOfItem(item) < 0 || isCoolingDown(player)) return;
@@ -494,7 +549,9 @@ world.afterEvents.entityContainerClosed.subscribe(({ entity, closeSource }) => {
 
 // Si el servidor se apagó con una mochila abierta, al volver a cargarla se cierra.
 world.afterEvents.entityLoad.subscribe(({ entity }) => {
-  if (entity.isValid && entity.typeId === BACKPACK && !viewers.has(entity.id)) entity.setProperty(OPEN, false);
+  if (!entity.isValid || entity.typeId !== BACKPACK) return;
+  if (!viewers.has(entity.id)) entity.setProperty(OPEN, false);
+  if (!entity.nameTag) entity.nameTag = NAMES[entity.getProperty(COLOR)];
 });
 
 // Golpearla agachado también la recoge: en pantallas táctiles es lo que ocurre al tocarla.
@@ -517,6 +574,12 @@ world.beforeEvents.entityHurt.subscribe(
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   lastAction.delete(playerId);
   discard(playerId);
+});
+
+// Al recargar los scripts quedan sueltos los contenedores anteriores; lo que tenían ya está guardado.
+system.run(() => {
+  for (const dimension of ["overworld", "nether", "the_end"].map((id) => world.getDimension(id)))
+    for (const type of [CARRIER, SHOWCASE]) for (const entity of dimension.getEntities({ type })) entity.remove();
 });
 
 system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
